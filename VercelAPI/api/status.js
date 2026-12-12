@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     const runs = Array.isArray(runsData.workflow_runs) ? runsData.workflow_runs : [];
     const dispatchedMs = dispatched_at ? Date.parse(String(dispatched_at)) : NaN;
     const matchingRuns = Number.isFinite(dispatchedMs)
-      ? runs.filter((r) => Date.parse(r.created_at) >= dispatchedMs - 30000)
+      ? runs.filter((r) => Date.parse(r.created_at) >= dispatchedMs - 10000)
       : runs;
 
     const latest = matchingRuns[0];
@@ -48,10 +48,33 @@ export default async function handler(req, res) {
     }
 
     if (latest.status === 'completed') {
-      if (latest.conclusion === 'success') {
-        return res.status(200).json({ status: 'completed', step_label: 'Deploying insights to GitHub Pages...' });
+      if (latest.conclusion !== 'success') {
+        return res.status(200).json({ status: 'error', error: `Workflow ended with ${latest.conclusion}` });
       }
-      return res.status(200).json({ status: 'error', error: `Workflow ended with ${latest.conclusion}` });
+
+      // Wait for GitHub Pages build/deployment triggered by the push to gh-pages
+      const allRunsResp = await fetch(
+        `https://api.github.com/repos/${ghOwner}/${ghRepo}/actions/runs?per_page=8`,
+        { headers: ghHeaders, cache: 'no-store' }
+      );
+      if (allRunsResp.ok) {
+        const allRunsData = await allRunsResp.json();
+        const allRuns = Array.isArray(allRunsData.workflow_runs) ? allRunsData.workflow_runs : [];
+        const genCreatedMs = Date.parse(latest.created_at);
+        const genUpdatedMs = Date.parse(latest.updated_at || latest.created_at);
+        const pagesRun = allRuns.find(
+          (r) => r.name === 'pages build and deployment' && Date.parse(r.created_at) >= genCreatedMs
+        );
+
+        if (pagesRun && pagesRun.status !== 'completed') {
+          return res.status(200).json({ status: 'analyzing', step_label: 'Deploying insights to GitHub Pages...' });
+        }
+        if (!pagesRun && Date.now() - genUpdatedMs < 20000) {
+          return res.status(200).json({ status: 'analyzing', step_label: 'Waiting for GitHub Pages deployment...' });
+        }
+      }
+
+      return res.status(200).json({ status: 'completed', step_label: 'Loading published insights...' });
     }
 
     return res.status(200).json({
