@@ -3,7 +3,7 @@
 window.ECHOLENS_CONFIG = (() => {
   const host = window.location.hostname;
   const isGitHubPages = host.endsWith('github.io');
-  const VERCEL_API_BASE = 'https://echelons-vercel-api.vercel.app';
+  const VERCEL_API_BASE = 'https://echelons-code-analysis-vercelapi.vercel.app';
   const PAGES_BASE =
     window.location.origin +
     window.location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
