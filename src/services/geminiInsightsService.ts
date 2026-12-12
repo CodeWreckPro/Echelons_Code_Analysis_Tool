@@ -96,12 +96,14 @@ export class GeminiInsightsService {
               responseMimeType: 'application/json',
               responseSchema: {
                 type: Type.OBJECT,
+                required: ['executive_summary', 'evolution_phases', 'commit_stories', 'onboarding_guide'],
                 properties: {
                   executive_summary: { type: Type.STRING },
                   evolution_phases: {
                     type: Type.ARRAY,
                     items: {
                       type: Type.OBJECT,
+                      required: ['phase', 'timeframe', 'summary', 'key_areas'],
                       properties: {
                         phase: { type: Type.STRING },
                         timeframe: { type: Type.STRING },
@@ -114,6 +116,7 @@ export class GeminiInsightsService {
                     type: Type.ARRAY,
                     items: {
                       type: Type.OBJECT,
+                      required: ['sha', 'title', 'purpose', 'impact', 'affected_components', 'risk_level'],
                       properties: {
                         sha: { type: Type.STRING },
                         title: { type: Type.STRING },
@@ -128,6 +131,7 @@ export class GeminiInsightsService {
                     type: Type.ARRAY,
                     items: {
                       type: Type.OBJECT,
+                      required: ['step', 'file_path', 'role', 'reason'],
                       properties: {
                         step: { type: Type.INTEGER },
                         file_path: { type: Type.STRING },
@@ -151,11 +155,21 @@ export class GeminiInsightsService {
               responseMimeType: 'application/json',
               responseSchema: {
                 type: Type.OBJECT,
+                required: ['refactor_guides'],
                 properties: {
                   refactor_guides: {
                     type: Type.ARRAY,
                     items: {
                       type: Type.OBJECT,
+                      required: [
+                        'file_path',
+                        'severity',
+                        'code_smells',
+                        'recommended_pattern',
+                        'concrete_steps',
+                        'estimated_effort',
+                        'expected_impact',
+                      ],
                       properties: {
                         file_path: { type: Type.STRING },
                         severity: { type: Type.STRING },
@@ -174,18 +188,74 @@ export class GeminiInsightsService {
         ),
       ]);
 
-      const storyParsed = JSON.parse((storytellingRes.text ?? '{}').trim()) as Partial<StorytellingResponse>;
-      const refactorParsed = JSON.parse((refactorRes.text ?? '{}').trim()) as Partial<RefactorResponse>;
+      const cleanJson = (raw?: string) =>
+        (raw ?? '{}')
+          .trim()
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/\s*```$/, '');
+
+      const storyParsed = JSON.parse(cleanJson(storytellingRes.text)) as Partial<StorytellingResponse>;
+      const refactorParsed = JSON.parse(cleanJson(refactorRes.text)) as Partial<RefactorResponse>;
+
+      const evolution_phases: AiEvolutionPhase[] = Array.isArray(storyParsed.evolution_phases)
+        ? storyParsed.evolution_phases
+            .filter((p): p is AiEvolutionPhase => Boolean(p && typeof p === 'object'))
+            .map((p) => ({
+              phase: String(p.phase || 'Evolution Phase'),
+              timeframe: String(p.timeframe || 'Recent'),
+              summary: String(p.summary || ''),
+              key_areas: Array.isArray(p.key_areas) ? p.key_areas.map(String) : [],
+            }))
+        : [];
+
+      const commit_stories: AiCommitStory[] = Array.isArray(storyParsed.commit_stories)
+        ? storyParsed.commit_stories
+            .filter((c): c is AiCommitStory => Boolean(c && typeof c === 'object'))
+            .map((c) => ({
+              sha: String(c.sha || ''),
+              title: String(c.title || 'Commit Update'),
+              purpose: String(c.purpose || ''),
+              impact: String(c.impact || ''),
+              affected_components: Array.isArray(c.affected_components) ? c.affected_components.map(String) : [],
+              risk_level: String(c.risk_level || 'medium'),
+            }))
+        : [];
+
+      const onboarding_guide: AiOnboardingStep[] = Array.isArray(storyParsed.onboarding_guide)
+        ? storyParsed.onboarding_guide
+            .filter((s): s is AiOnboardingStep => Boolean(s && typeof s === 'object'))
+            .map((s, idx) => ({
+              step: typeof s.step === 'number' ? s.step : idx + 1,
+              file_path: String(s.file_path || ''),
+              role: String(s.role || 'Module'),
+              reason: String(s.reason || ''),
+            }))
+        : [];
+
+      const refactor_guides: AiRefactorGuideItem[] = Array.isArray(refactorParsed.refactor_guides)
+        ? refactorParsed.refactor_guides
+            .filter((g): g is AiRefactorGuideItem => Boolean(g && typeof g === 'object'))
+            .map((g) => ({
+              file_path: String(g.file_path || 'unknown'),
+              severity: (g.severity as AiRefactorGuideItem['severity']) || 'medium',
+              code_smells: Array.isArray(g.code_smells) ? g.code_smells.map(String) : [],
+              recommended_pattern: String(g.recommended_pattern || 'Modular Refactoring'),
+              concrete_steps: Array.isArray(g.concrete_steps) ? g.concrete_steps.map(String) : [],
+              estimated_effort: (g.estimated_effort as AiRefactorGuideItem['estimated_effort']) || 'medium',
+              expected_impact: String(g.expected_impact || 'Improves maintainability and clarity'),
+            }))
+        : [];
 
       return {
         status: 'completed',
         provider: config.provider,
         models_used: config.models,
         executive_summary: storyParsed.executive_summary || 'Analysis completed.',
-        evolution_phases: Array.isArray(storyParsed.evolution_phases) ? storyParsed.evolution_phases : [],
-        commit_stories: Array.isArray(storyParsed.commit_stories) ? storyParsed.commit_stories : [],
-        onboarding_guide: Array.isArray(storyParsed.onboarding_guide) ? storyParsed.onboarding_guide : [],
-        refactor_guides: Array.isArray(refactorParsed.refactor_guides) ? refactorParsed.refactor_guides : [],
+        evolution_phases,
+        commit_stories,
+        onboarding_guide,
+        refactor_guides,
       };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
