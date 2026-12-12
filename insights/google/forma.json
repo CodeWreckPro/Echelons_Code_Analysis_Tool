@@ -1,0 +1,957 @@
+{
+  "repo": {
+    "owner": "google",
+    "name": "forma",
+    "url": "https://github.com/google/forma.git",
+    "head_sha": "681e8bfd348caa61aab47437e7d857764c2ce522",
+    "analyzed_at": "2026-12-12T11:59:03.413Z"
+  },
+  "dashboard": {
+    "subsystem_health": [
+      {
+        "name": "e2e-tests",
+        "status": "stable",
+        "complexity_trend": "stable",
+        "last_updated": "2026-12-12T11:58:28.079Z",
+        "score": 73.5,
+        "issues": []
+      },
+      {
+        "name": "forma",
+        "status": "stable",
+        "complexity_trend": "stable",
+        "last_updated": "2026-12-12T11:58:28.079Z",
+        "score": 74.6,
+        "issues": []
+      },
+      {
+        "name": "demo",
+        "status": "stable",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:58:28.079Z",
+        "score": 80.6,
+        "issues": []
+      }
+    ],
+    "refactor_alerts": [
+      {
+        "file_path": "forma/src/cpu/painter/layer_workbench/passes/skip_trivial_clips.rs",
+        "reason": "High complexity (max CC 26)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "low",
+        "message": "skip_trivial_clips.rs: High complexity (max CC 26)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "forma/src/gpu/conveyor_sort/mod.rs",
+        "reason": "High complexity (max CC 24); Large module size (299 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "medium",
+        "message": "mod.rs: High complexity (max CC 24); Large module size (299 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "forma/src/styling.rs",
+        "reason": "High complexity (max CC 26); Large module size (502 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "styling.rs: High complexity (max CC 26); Large module size (502 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "forma/src/utils/simd/aarch64.rs",
+        "reason": "High complexity (max CC 23); Large module size (642 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "aarch64.rs: High complexity (max CC 23); Large module size (642 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "forma/src/utils/simd/auto.rs",
+        "reason": "High complexity (max CC 44); Large module size (849 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "auto.rs: High complexity (max CC 44); Large module size (849 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "forma/src/utils/simd/avx.rs",
+        "reason": "High complexity (max CC 22); Large module size (551 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "avx.rs: High complexity (max CC 22); Large module size (551 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      }
+    ],
+    "codebase_metrics": {
+      "total_files": 53,
+      "total_commits": 28,
+      "average_complexity": 4.55,
+      "technical_debt_ratio": 0.283,
+      "code_quality_score": 79.1,
+      "maintainability_index": 80.8,
+      "test_coverage": 42.9,
+      "complexity_score": 4.55,
+      "total_loc": 21682,
+      "last_analyzed": "2026-12-12T11:58:28.077Z"
+    },
+    "resource_predictions": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 24,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 8,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 12,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "risk_areas": [
+      {
+        "area_name": "forma/src/cpu/painter/mod.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "forma/src/path.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "forma/src/utils/simd/auto.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "forma/src/composition/mod.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "forma/src/cpu/painter/layer_workbench/mod.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      }
+    ],
+    "maintenance_predictions": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 7,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity_predictions": [
+      {
+        "component": "overall",
+        "predicted_complexity": 4.64,
+        "trend": "stable",
+        "confidence_score": 0.72
+      }
+    ],
+    "generated_at": "2026-12-12T11:58:28.134Z",
+    "metrics": {
+      "maintainability_index": 80.8,
+      "test_coverage": 42.9,
+      "complexity_score": 4.55
+    },
+    "alerts": [
+      {
+        "severity": "high",
+        "message": "skip_trivial_clips.rs: High complexity (max CC 26)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "mod.rs: High complexity (max CC 24); Large module size (299 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "styling.rs: High complexity (max CC 26); Large module size (502 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "aarch64.rs: High complexity (max CC 23); Large module size (642 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "auto.rs: High complexity (max CC 44); Large module size (849 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "avx.rs: High complexity (max CC 22); Large module size (551 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      }
+    ],
+    "predictions": {
+      "complexity_trend": {
+        "trend": "stable",
+        "rate": 0.23
+      },
+      "maintenance_needs": {
+        "priority": "High",
+        "recommended_timeline": "30 days"
+      }
+    }
+  },
+  "subsystem_health": [
+    {
+      "name": "e2e-tests",
+      "status": "stable",
+      "complexity_trend": "stable",
+      "last_updated": "2026-12-12T11:58:28.079Z",
+      "score": 73.5,
+      "issues": []
+    },
+    {
+      "name": "forma",
+      "status": "stable",
+      "complexity_trend": "stable",
+      "last_updated": "2026-12-12T11:58:28.079Z",
+      "score": 74.6,
+      "issues": []
+    },
+    {
+      "name": "demo",
+      "status": "stable",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:58:28.079Z",
+      "score": 80.6,
+      "issues": []
+    }
+  ],
+  "refactor_alerts": [
+    {
+      "file_path": "forma/src/cpu/painter/layer_workbench/passes/skip_trivial_clips.rs",
+      "reason": "High complexity (max CC 26)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "low",
+      "message": "skip_trivial_clips.rs: High complexity (max CC 26)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "forma/src/gpu/conveyor_sort/mod.rs",
+      "reason": "High complexity (max CC 24); Large module size (299 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "medium",
+      "message": "mod.rs: High complexity (max CC 24); Large module size (299 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "forma/src/styling.rs",
+      "reason": "High complexity (max CC 26); Large module size (502 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "styling.rs: High complexity (max CC 26); Large module size (502 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "forma/src/utils/simd/aarch64.rs",
+      "reason": "High complexity (max CC 23); Large module size (642 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "aarch64.rs: High complexity (max CC 23); Large module size (642 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "forma/src/utils/simd/auto.rs",
+      "reason": "High complexity (max CC 44); Large module size (849 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "auto.rs: High complexity (max CC 44); Large module size (849 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "forma/src/utils/simd/avx.rs",
+      "reason": "High complexity (max CC 22); Large module size (551 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "avx.rs: High complexity (max CC 22); Large module size (551 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    }
+  ],
+  "metrics": {
+    "total_files": 53,
+    "total_commits": 28,
+    "average_complexity": 4.55,
+    "technical_debt_ratio": 0.283,
+    "code_quality_score": 79.1,
+    "maintainability_index": 80.8,
+    "test_coverage": 42.9,
+    "complexity_score": 4.55,
+    "total_loc": 21682,
+    "last_analyzed": "2026-12-12T11:58:28.077Z"
+  },
+  "predictions": {
+    "resource": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 24,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 8,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 12,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "maintenance": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 7,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity": [
+      {
+        "component": "overall",
+        "predicted_complexity": 4.64,
+        "trend": "stable",
+        "confidence_score": 0.72
+      }
+    ]
+  },
+  "risk_areas": [
+    {
+      "area_name": "forma/src/cpu/painter/mod.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "forma/src/path.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "forma/src/utils/simd/auto.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "forma/src/composition/mod.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "forma/src/cpu/painter/layer_workbench/mod.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    }
+  ],
+  "bus_factor": [
+    {
+      "file_path": "forma/src/cpu/rasterizer.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/cpu/painter/mod.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/gpu/rasterizer/mod.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/composition/layer.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/math/transform.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/cpu/renderer.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/gpu/renderer/mod.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/Cargo.toml",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".github/workflows/ci.yml",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "e2e-tests/tests/test_env.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "forma/src/segment.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 2,
+      "primary_share_pct": 83,
+      "is_silo": true
+    },
+    {
+      "file_path": "README.md",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 2,
+      "primary_share_pct": 80,
+      "is_silo": true
+    },
+    {
+      "file_path": "demo/src/demos/svg.rs",
+      "primary_author": "Daniel McNab <36049421+DJMcNab@users.noreply.github.com>",
+      "author_count": 2,
+      "primary_share_pct": 67,
+      "is_silo": false
+    },
+    {
+      "file_path": "forma/src/composition/mod.rs",
+      "primary_author": "Dragoș Tiselice <dtiselice@google.com>",
+      "author_count": 2,
+      "primary_share_pct": 67,
+      "is_silo": false
+    },
+    {
+      "file_path": "demo/src/demos/spaceship.rs",
+      "primary_author": "Raminder Singh <romi_ssk@yahoo.co.in>",
+      "author_count": 2,
+      "primary_share_pct": 50,
+      "is_silo": false
+    }
+  ],
+  "temporal_coupling": [
+    {
+      "file_a": "README.md",
+      "file_b": "forma/Cargo.toml",
+      "co_change_count": 3,
+      "confidence": 1
+    },
+    {
+      "file_a": "forma/src/cpu/rasterizer.rs",
+      "file_b": "forma/src/segment.rs",
+      "co_change_count": 2,
+      "confidence": 1
+    },
+    {
+      "file_a": "forma/src/cpu/painter/mod.rs",
+      "file_b": "forma/src/cpu/rasterizer.rs",
+      "co_change_count": 2,
+      "confidence": 1
+    },
+    {
+      "file_a": "forma/src/cpu/painter/mod.rs",
+      "file_b": "forma/src/gpu/rasterizer/mod.rs",
+      "co_change_count": 2,
+      "confidence": 1
+    },
+    {
+      "file_a": "forma/src/cpu/rasterizer.rs",
+      "file_b": "forma/src/gpu/rasterizer/mod.rs",
+      "co_change_count": 2,
+      "confidence": 1
+    }
+  ],
+  "test_coevolution": {
+    "test_file_count": 3,
+    "source_file_count": 50,
+    "test_to_code_ratio": 0.06,
+    "commits_with_tests_pct": 7
+  },
+  "danger_zone": [
+    {
+      "file_path": "forma/src/cpu/painter/mod.rs",
+      "churn": 3,
+      "complexity": 16,
+      "lines": 1814,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "forma/src/path.rs",
+      "churn": 1,
+      "complexity": 16,
+      "lines": 1629,
+      "hotspot_score": 0.884
+    },
+    {
+      "file_path": "forma/src/composition/mod.rs",
+      "churn": 3,
+      "complexity": 5,
+      "lines": 1430,
+      "hotspot_score": 0.812
+    },
+    {
+      "file_path": "forma/src/utils/simd/auto.rs",
+      "churn": 1,
+      "complexity": 44,
+      "lines": 849,
+      "hotspot_score": 0.804
+    },
+    {
+      "file_path": "forma/src/cpu/painter/layer_workbench/mod.rs",
+      "churn": 1,
+      "complexity": 15,
+      "lines": 1308,
+      "hotspot_score": 0.719
+    },
+    {
+      "file_path": "forma/src/cpu/painter/styling.rs",
+      "churn": 1,
+      "complexity": 9,
+      "lines": 1132,
+      "hotspot_score": 0.62
+    },
+    {
+      "file_path": "demo/src/demos/svg.rs",
+      "churn": 3,
+      "complexity": 15,
+      "lines": 925,
+      "hotspot_score": 0.588
+    },
+    {
+      "file_path": "forma/src/segment.rs",
+      "churn": 6,
+      "complexity": 17,
+      "lines": 586,
+      "hotspot_score": 0.528
+    },
+    {
+      "file_path": "forma/src/utils/simd/aarch64.rs",
+      "churn": 1,
+      "complexity": 23,
+      "lines": 642,
+      "hotspot_score": 0.499
+    },
+    {
+      "file_path": "forma/src/utils/simd/wasm32.rs",
+      "churn": 1,
+      "complexity": 23,
+      "lines": 585,
+      "hotspot_score": 0.471
+    },
+    {
+      "file_path": "forma/src/styling.rs",
+      "churn": 1,
+      "complexity": 26,
+      "lines": 502,
+      "hotspot_score": 0.447
+    },
+    {
+      "file_path": "forma/src/utils/simd/avx.rs",
+      "churn": 1,
+      "complexity": 22,
+      "lines": 551,
+      "hotspot_score": 0.446
+    },
+    {
+      "file_path": "e2e-tests/tests/tests.rs",
+      "churn": 1,
+      "complexity": 5,
+      "lines": 744,
+      "hotspot_score": 0.427
+    },
+    {
+      "file_path": "forma/src/gpu/conveyor_sort/mod.rs",
+      "churn": 1,
+      "complexity": 24,
+      "lines": 299,
+      "hotspot_score": 0.407
+    },
+    {
+      "file_path": "forma/src/cpu/rasterizer.rs",
+      "churn": 4,
+      "complexity": 3,
+      "lines": 559,
+      "hotspot_score": 0.394
+    }
+  ],
+  "ai": {
+    "status": "completed",
+    "provider": "gemini",
+    "models_used": {
+      "storytellingAndSummary": "gemini-3.5-flash-lite",
+      "refactorAndArchitecture": "gemini-4-hydrogen"
+    },
+    "executive_summary": "Google's forma is a vector graphics rendering library implemented in Rust with a clean separation of CPU/GPU subsystems and interactive demos. The repository maintains a robust code quality score of 79.1 and low technical debt, though test coverage stands at 42.9%. Recent development has focused heavily on performance optimizations such as segment buffer line culling and rendering improvements.",
+    "evolution_phases": [
+      {
+        "phase": "Initial Setup and CI",
+        "timeframe": "December 2022",
+        "summary": "Repository initialization with core project files, cargo configuration, and CI integration featuring lavapipe for graphics testing.",
+        "key_areas": [
+          "Cargo configuration",
+          "GitHub Actions CI",
+          "E2E test setup"
+        ]
+      },
+      {
+        "phase": "Performance Optimization",
+        "timeframe": "Late December 2022",
+        "summary": "Introduction of line culling optimizations in the segment buffer, significantly improving filling performance and rasterizer efficiency.",
+        "key_areas": [
+          "Segment buffer",
+          "CPU rasterizer",
+          "Line culling"
+        ]
+      },
+      {
+        "phase": "Demo Enhancements",
+        "timeframe": "January 2023",
+        "summary": "Adding interactive controls and transformation adjustments to the SVG renderer and demo applications.",
+        "key_areas": [
+          "SVG demo renderer",
+          "Keyboard controls",
+          "Layer transformations"
+        ]
+      }
+    ],
+    "commit_stories": [
+      {
+        "sha": "9a8c6197",
+        "title": "Initial commit.",
+        "purpose": "Bootstrap the Forma repository structure.",
+        "impact": "Established the base file tree, configuration, and foundational crates.",
+        "affected_components": [
+          "Cargo.toml",
+          ".github/workflows/ci.yml"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "19b7027f",
+        "title": "Added lavapipe to GitHub Actions.",
+        "purpose": "Enable headless GPU rendering tests in CI via software rasterization.",
+        "impact": "Improved automated test capabilities for GPU pipelines.",
+        "affected_components": [
+          ".github/workflows/ci.yml",
+          "e2e-tests/tests/test_env.rs"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "cba65bb1",
+        "title": "Added line culling.",
+        "purpose": "Optimize segment buffer generation by skipping out-of-bounds lines.",
+        "impact": "Reduced segment buffer filling time by approximately 40%.",
+        "affected_components": [
+          "forma/src/segment.rs",
+          "forma/src/cpu/rasterizer.rs"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "1767923a",
+        "title": "Refactored layer retrieval into its own type.",
+        "purpose": "Encapsulate layer mapping logic cleanly inside a helper struct.",
+        "impact": "Enhanced code maintainability and separation of concerns in segment handling.",
+        "affected_components": [
+          "forma/src/segment.rs"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "34c81d78",
+        "title": "Added clarifications to layer transform.",
+        "purpose": "Document constraints on affine transforms and geom presentation.",
+        "impact": "Prevented improper usage of layer transformations through better inline documentation.",
+        "affected_components": [
+          "forma/src/composition/layer.rs",
+          "forma/src/math/transform.rs"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "a1ba0e91",
+        "title": "Add simple controls to the svg renderer",
+        "purpose": "Allow users to interact with SVG demos using keyboard inputs.",
+        "impact": "Enhanced interactivity and visual validation for SVG rendering.",
+        "affected_components": [
+          "demo/src/demos/svg.rs"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "f88b521e",
+        "title": "Insert transformation in the middle of the layer",
+        "purpose": "Streamline layer setup order by chaining transformations during path insertion.",
+        "impact": "Cleaned up the demo composition API usage patterns.",
+        "affected_components": [
+          "demo/src/demos/svg.rs"
+        ],
+        "risk_level": "low"
+      }
+    ],
+    "onboarding_guide": [
+      {
+        "step": 1,
+        "file_path": "Cargo.toml",
+        "role": "Workspace Configuration",
+        "reason": "Understand workspace members, dependencies, and overall crate organization."
+      },
+      {
+        "step": 2,
+        "file_path": "demo/src/main.rs",
+        "role": "Primary Entry Point",
+        "reason": "Explore how demos are initialized and run, serving as the main application entry point."
+      },
+      {
+        "step": 3,
+        "file_path": "forma/src/segment.rs",
+        "role": "Core Graphics Logic",
+        "reason": "Examine segment buffers, line culling logic, and performance-critical geometry handling."
+      },
+      {
+        "step": 4,
+        "file_path": "forma/src/cpu/rasterizer.rs",
+        "role": "Rasterization Engine",
+        "reason": "Learn how shapes are rasterized on the CPU and how coverage calculations are performed."
+      },
+      {
+        "step": 5,
+        "file_path": "e2e-tests/tests/test_env.rs",
+        "role": "Testing Infrastructure",
+        "reason": "Understand how CPU and GPU renderers are verified against each other in end-to-end testing."
+      }
+    ],
+    "refactor_guides": [
+      {
+        "file_path": "forma/src/utils/simd/auto.rs",
+        "severity": "high",
+        "code_smells": [
+          "Massive manual array unrolling in u8x32::splat, u8x32::from_u32_interleaved, i8x16::eq, and From<f32x8> for u8x8",
+          "Duplicated element-wise operator boilerplate across Not, BitOr, BitOrAssign, BitXor, Add, AddAssign, and BitAnd",
+          "Repeated scalar fallback logic that mirrors trait implementations in aarch64.rs, wasm32.rs, and avx.rs"
+        ],
+        "recommended_pattern": "Declarative Macros and std::array::from_fn",
+        "concrete_steps": [
+          "Replace 8-, 16-, and 32-element manual array literals in u8x32::splat, u8x32::from_u32_interleaved, u8x8::from, and i8x16::eq with std::array::from_fn loops.",
+          "Extract macro_rules! definitions for unary ops (Not, abs), binary lane-wise ops (BitOr, BitXor, Add, BitAnd), and assign ops (BitOrAssign, AddAssign) across m32x8, i8x16, and sibling vector types.",
+          "Consolidate shared default/assign trait implementations into a common macro shared across auto.rs, aarch64.rs, wasm32.rs, and avx.rs."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Reduces cyclomatic complexity and line count in auto.rs by over 50% while preventing lane-indexing typos across SIMD backends."
+      },
+      {
+        "file_path": "forma/src/segment.rs",
+        "severity": "high",
+        "code_smells": [
+          "Highest file churn (6) combined with temporal coupling to forma/src/cpu/rasterizer.rs",
+          "Mixed responsibilities combining geometry math (transform_point, skip_line, manhattan_segment_length), layer lookup (Layers), and buffer state (SegmentBuffer with Cell-based lazy caching in cached_len and cached_until) in one file",
+          "Duplicated and fragile sentinel None termination logic in SegmentBuffer::push_path and cfg(test) SegmentBuffer::push indexing self.view.ids[len - 2]"
+        ],
+        "recommended_pattern": "Module Decomposition and Invariant Encapsulation",
+        "concrete_steps": [
+          "Extract geometry helper functions (transform_point, skip_line, integers_between, manhattan_segment_length, prefix_sum) into a dedicated geometry or math submodule.",
+          "Introduce a private helper on SegmentBuffer (e.g., append_id_run or terminate_segment_run) to manage None sentinels in self.view.ids and invalidate cached_len/cached_until safely for both push_path and push.",
+          "Stabilize SegmentBufferView as an explicit boundary struct shared with forma/src/cpu/rasterizer.rs to reduce co-change ripple."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Lowers churn coupling between segment construction and CPU rasterization and eliminates off-by-one risks in segment ID delimiter handling."
+      },
+      {
+        "file_path": "forma/src/cpu/painter/mod.rs",
+        "severity": "high",
+        "code_smells": [
+          "Duplicated SIMD kernels for 4-lane and 8-lane widths in linear_to_srgb_approx_simdx8 vs linear_to_srgb_approx_simdx4 and to_u32x8 vs to_u32x4",
+          "Repeated index arithmetic and local fn size_of_el inside both arms of the cols! macro",
+          "Unsafe mem::transmute in Cover::as_slice_mut",
+          "Temporal coupling with forma/src/cpu/rasterizer.rs and forma/src/gpu/rasterizer/mod.rs around pixel coverage constants and PixelSegment layout"
+        ],
+        "recommended_pattern": "Width-Generic SIMD Trait Abstraction and Safe Casting",
+        "concrete_steps": [
+          "Define a shared float-vector trait (implemented for f32x4 and f32x8) or a macro to unify linear_to_srgb_approx and to_u32 conversion functions without duplicating polynomial constants.",
+          "Simplify the cols! macro by delegating slice bound computation to a single internal helper function parameterized over lane count.",
+          "Replace unsafe { mem::transmute(&mut self.covers) } in Cover::as_slice_mut with bytemuck::cast_slice_mut after deriving Pod/Zeroable on i8x16 or iterating lanes safely.",
+          "Extract shared pixel coverage constants (PIXEL_AREA, PIXEL_DOUBLE_AREA, coverage encoding rules) into a common crate-level rasterization contract used by cpu/painter, cpu/rasterizer.rs, and gpu/rasterizer/mod.rs."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Eliminates duplicated color-math maintenance, removes unsafe transmute from Cover, and decouples painter updates from CPU/GPU rasterizer changes."
+      },
+      {
+        "file_path": "forma/src/cpu/painter/layer_workbench/passes/skip_trivial_clips.rs",
+        "severity": "medium",
+        "code_smells": [
+          "Deeply nested conditional control flow (for -> if let -> match -> if) inside skip_trivial_clips_pass",
+          "Duplicated unused-clip masking logic (if !is_used { workbench.ids.set_mask(i, false); }) both mid-loop when id > last_layer_id and post-loop for trailing clips"
+        ],
+        "recommended_pattern": "State Object Encapsulation",
+        "concrete_steps": [
+          "Promote the local Clip struct to a small ActiveClip state helper with methods advance_past(id, workbench) and finish(workbench).",
+          "Move the unused-clip check into a single finalize(self, workbench) method called both when transitioning past last_layer_id and at the end of the pass.",
+          "Extract the Func::Clip and Func::Draw handling branches into focused helper methods or early-continue blocks to flatten loop nesting."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Removes duplicate clip-masking branches and improves readability and testability of the clip-optimization pass."
+      },
+      {
+        "file_path": "forma/src/gpu/conveyor_sort/mod.rs",
+        "severity": "medium",
+        "code_smells": [
+          "GPU buffer allocation inside a loop via device.create_buffer_init for config_buffer in every iteration of for round in 0..max_rounds",
+          "Dead computation of rounds before iterating over max_rounds instead",
+          "Repetitive pipeline and bind-group layout initialization for block_sort, find_merge_offsets, and merge_blocks in SortContext::init"
+        ],
+        "recommended_pattern": "Pre-allocated Dynamic Uniform Buffer and Pipeline Factory Helper",
+        "concrete_steps": [
+          "Replace the per-round device.create_buffer_init calls in SortContext::encode with a single uniform buffer holding all round Config entries accessed via dynamic offsets (or pre-allocated staging slots).",
+          "Audit and either use the computed rounds variable to bound the merge loop or remove the unused calculation.",
+          "Extract a small helper function create_compute_stage(device, module, entry_point) -> (ComputePipeline, BindGroupLayout) to deduplicate the three pipeline setups in SortContext::init."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Avoids repeated per-frame/per-round GPU buffer allocations during conveyor sort encoding and cleans up shader stage initialization."
+      },
+      {
+        "file_path": "forma/src/styling.rs",
+        "severity": "medium",
+        "code_smells": [
+          "Sentinel value NO_STOP: f32 = -1.0 in GradientBuilder instead of Option<f32>",
+          "Inconsistent error handling where GradientBuilder::color_with_stop panics on out-of-range stops while build returns Option<Gradient>",
+          "Manual Eq, PartialEq, and Hash implementations on Color and Gradient solely to handle f32 canonical bits",
+          "Unrelated types (Color, GradientBuilder, ImageError, internal f16 bit-packing) bundled in one module"
+        ],
+        "recommended_pattern": "Type-Safe Newtype Wrapper (CanonF32) and Submodule Split",
+        "concrete_steps": [
+          "Replace stops: Vec<(Color, f32)> and NO_STOP = -1.0 in GradientBuilder with Vec<(Color, Option<f32>)>.",
+          "Make GradientBuilder::color_with_stop and build return a typed Result<_, GradientError> instead of mixing panics with Option.",
+          "Introduce a CanonF32(f32) newtype implementing Eq, PartialEq, and Hash via to_canon_bits() so Color and Gradient can derive those traits directly.",
+          "Move ImageError and the internal f16 helper into dedicated submodules."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Eliminates magic sentinel floats, makes gradient validation errors explicit and non-panicking, and reduces boilerplate trait implementations."
+      },
+      {
+        "file_path": "e2e-tests/tests/test_env.rs",
+        "severity": "medium",
+        "code_smells": [
+          "Copy-paste dimension bug in gpu_render using width as u32 for texture_desc.size.height and rows_per_image instead of height as u32",
+          "Per-test initialization of wgpu::Instance, Adapter, Device, Queue, and gpu::Renderer inside gpu_render",
+          "Duplicated render target dimensions, clear Color, and invocation boilerplate across cpu_render and gpu_render"
+        ],
+        "recommended_pattern": "Shared Lazy Test Fixture (OnceCell) and Parameterized Backend Helper",
+        "concrete_steps": [
+          "Fix texture_desc.size.height and ImageDataLayout::rows_per_image in gpu_render to use height as u32 instead of width as u32.",
+          "Cache a shared GpuTestDevice (wgpu::Device and wgpu::Queue) in a once_cell::sync::OnceCell so gpu_render reuses one device across all E2E tests.",
+          "Extract a shared clear_color() constant and unify CPU/GPU rendering orchestration under a common helper in TestEnv."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Fixes incorrect non-square GPU render dimensions, speeds up E2E test execution by avoiding repeated adapter/device creation, and reduces test harness duplication."
+      },
+      {
+        "file_path": "demo/src/runner.rs",
+        "severity": "low",
+        "code_smells": [
+          "God method CpuRunner::render mixing duration statistics, window title updates, rendering, wgpu surface texture upload, and synchronous PPM file export",
+          "Unchecked .unwrap() calls on file I/O and frame acquisition inside the render loop",
+          "Duplicated wgpu surface/device/queue setup and duration tracking vectors between CpuRunner and GpuRunner"
+        ],
+        "recommended_pattern": "Extracted SurfaceContext, FrameStats, and Screenshot Exporter",
+        "concrete_steps": [
+          "Extract a FrameStats struct wrapping Vec<f64> and the statistics helper to remove duplicated compose_durations and render_durations bookkeeping from CpuRunner and GpuRunner.",
+          "Extract shared window and wgpu surface/adapter/device initialization into a common WgpuSurfaceContext used by both runners.",
+          "Move the VirtualKeyCode::S PPM capture block out of CpuRunner::render into a standalone write_ppm_capture function returning std::io::Result<()>."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Separates I/O and timing concerns from frame rendering and removes duplicated wgpu setup across demo runners."
+      }
+    ]
+  }
+}
