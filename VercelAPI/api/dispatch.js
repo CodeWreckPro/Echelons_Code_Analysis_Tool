@@ -94,6 +94,7 @@ export default async function handler(req, res) {
       workflowRef = wfRepoData?.default_branch || 'master';
     }
 
+    const dispatchedAt = new Date().toISOString();
     const requestId = globalThis.crypto.randomUUID();
     const dispatchResp = await fetch(
       `https://api.github.com/repos/${ghOwner}/${ghRepo}/actions/workflows/generate-insights.yml/dispatches`,
@@ -121,6 +122,7 @@ export default async function handler(req, res) {
       repo,
       sha: headSha,
       request_id: requestId,
+      dispatched_at: dispatchedAt,
     });
   } catch (err) {
     return res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
