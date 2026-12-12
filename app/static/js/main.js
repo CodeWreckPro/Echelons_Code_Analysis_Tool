@@ -135,32 +135,58 @@ function getHealthIndicator(score) {
     return `<span class="health-indicator ${className}"></span>`;
 }
 
+let graphGroup = null;
+
 // 3D Code Map Initialization and Handling
 async function initializeCodeMap() {
     // Set up Three.js scene
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / 2 / window.innerHeight, 0.1, 1000);
+    const container = document.getElementById('codemap');
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 600;
+    camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
     
     renderer = new THREE.WebGLRenderer({ antialias: true });
-    const container = document.getElementById('codemap');
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
     
     // Add lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
     
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
-    directionalLight.position.set(10, 10, 10);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(15, 20, 25);
     scene.add(directionalLight);
+
+    graphGroup = new THREE.Group();
+    scene.add(graphGroup);
     
     // Set up camera position
-    camera.position.z = 50;
+    camera.position.z = 42;
     
-    // Add OrbitControls
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    // Add OrbitControls if loaded
+    if (typeof THREE.OrbitControls === 'function') {
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+    }
+
+    // Raycaster for node tooltips
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener('mousemove', (event) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(graphGroup.children.filter(c => c.type === 'Mesh'));
+        if (intersects.length > 0 && intersects[0].object.userData?.name) {
+            showTooltip(event, intersects[0].object.userData);
+        } else {
+            hideTooltip();
+        }
+    });
+    renderer.domElement.addEventListener('mouseleave', hideTooltip);
     
     // Start animation loop
     animate();
@@ -176,8 +202,8 @@ async function fetchCodeMapData() {
         
         // Update graph data
         graph = {
-            nodes: data.nodes,
-            links: data.links
+            nodes: data.nodes || [],
+            links: data.links || []
         };
         
         updateCodeMap();
@@ -187,14 +213,15 @@ async function fetchCodeMapData() {
 }
 
 function updateCodeMap() {
-    // Clear existing objects
-    while(scene.children.length > 0) { 
-        scene.remove(scene.children[0]); 
+    if (!graphGroup) return;
+    // Clear existing graph objects while keeping lights
+    while (graphGroup.children.length > 0) {
+        graphGroup.remove(graphGroup.children[0]);
     }
     
     // Create nodes
     graph.nodes.forEach(node => {
-        const geometry = new THREE.SphereGeometry(node.size || 1);
+        const geometry = new THREE.SphereGeometry(node.size || 1, 20, 20);
         const material = new THREE.MeshPhongMaterial({
             color: getNodeColor(node.health_score)
         });
@@ -203,13 +230,14 @@ function updateCodeMap() {
         sphere.position.set(node.x, node.y, node.z);
         sphere.userData = node;
         
-        scene.add(sphere);
+        graphGroup.add(sphere);
     });
     
     // Create links
     graph.links.forEach(link => {
         const start = graph.nodes[link.source];
         const end = graph.nodes[link.target];
+        if (!start || !end) return;
         
         const points = [];
         points.push(new THREE.Vector3(start.x, start.y, start.z));
@@ -223,7 +251,7 @@ function updateCodeMap() {
         });
         
         const line = new THREE.Line(geometry, material);
-        scene.add(line);
+        graphGroup.add(line);
     });
 }
 
@@ -239,15 +267,18 @@ function getNodeColor(healthScore) {
 
 function animate() {
     requestAnimationFrame(animate);
-    controls.update();
+    if (controls) controls.update();
+    if (graphGroup) graphGroup.rotation.y += 0.0015;
     renderer.render(scene, camera);
 }
 
 function onWindowResize() {
     const container = document.getElementById('codemap');
-    camera.aspect = container.clientWidth / container.clientHeight;
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 600;
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(width, height);
 }
 
 // Tooltip handling

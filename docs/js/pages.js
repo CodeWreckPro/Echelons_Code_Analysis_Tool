@@ -1,78 +1,644 @@
-// Configure these values to match your deployment
-const VERCEL_ENDPOINT = 'https://echelons-vercel-api.vercel.app/api/dispatch';
-const PAGES_BASE = window.location.origin + window.location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
-let currentSearchTerm = '';
+const cfg = window.ECHOLENS_CONFIG || {
+  isGitHubPages: false,
+  dispatchUrl: '/api/dispatch',
+  statusUrl: '/api/status',
+  pagesBase: window.location.origin,
+  pollIntervalMs: 1000,
+  maxPollTries: 90,
+};
+
+let activeBundle = {
+  insights: null,
+  suggestions: null,
+  codemap: null,
+};
+
+let activeRawTab = 'insights';
+let activeScope = 'all';
+let threeState = null;
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 function toOwnerRepo(url) {
-  const u = url.replace(/\.git$/, '').replace(/\/$/, '');
-  const m = u.match(/^https:\/\/github\.com\/([^\/]+)\/([^\/]+)$/i);
+  const u = url.trim().replace(/\.git$/, '').replace(/\/$/, '');
+  const m = u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)$/i);
   return m ? { owner: m[1], repo: m[2] } : null;
 }
 
-async function dispatch(repoUrl) {
-  const resp = await fetch(VERCEL_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ repo_url: repoUrl })
+function setStatus(text, meta = '') {
+  document.getElementById('status-text').textContent = text;
+  document.getElementById('repo-meta').textContent = meta;
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.tab === tabName);
   });
-  if (!resp.ok) throw new Error(await resp.text());
-  return resp.json();
-}
-
-async function pollInsights(owner, repo, { tries = 60, intervalMs = 5000 } = {}) {
-  const url = `${PAGES_BASE}/insights/${owner}/${repo}.json`;
-  for (let i = 0; i < tries; i++) {
-    const r = await fetch(url, { cache: 'no-store' });
-    if (r.ok) {
-      return r.json();
-    }
-    await new Promise(res => setTimeout(res, intervalMs));
+  document.querySelectorAll('.tab-panel').forEach((panel) => {
+    panel.hidden = panel.id !== `tab-${tabName}`;
+  });
+  if (tabName === 'codemap' && threeState) {
+    setTimeout(() => threeState.resize(), 40);
   }
-  throw new Error('Timed out waiting for insights.json');
 }
 
-async function pollSuggestions(owner, repo, { tries = 60, intervalMs = 5000 } = {}) {
-  const url = `${PAGES_BASE}/insights/${owner}/${repo}-suggestions.json`;
-  for (let i = 0; i < tries; i++) {
-    const r = await fetch(url, { cache: 'no-store' });
-    if (r.ok) {
-      return r.json();
+document.querySelectorAll('.nav-tab').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// Show "Analyze Workspace" shortcut only in local Express preview
+const localBtn = document.getElementById('analyze-local-btn');
+if (!cfg.isGitHubPages && localBtn) {
+  localBtn.hidden = false;
+  localBtn.addEventListener('click', async () => {
+    setStatus('Analyzing current local workspace...');
+    localBtn.disabled = true;
+    try {
+      const resp = await fetch('/api/analyze-workspace');
+      if (!resp.ok) throw new Error(await resp.text());
+      const data = await resp.json();
+      loadBundles(data.insights, data.suggestions, data.codemapBundle);
+      setStatus('Workspace analysis complete.', `${data.insights.repo.owner}/${data.insights.repo.name}`);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    } finally {
+      localBtn.disabled = false;
     }
-    await new Promise(res => setTimeout(res, intervalMs));
-  }
-  throw new Error('Timed out waiting for suggestions.json');
+  });
 }
 
-// --- Interactive JSON Viewer ---
-function createNode({ key, value, path, root = false }) {
+async function fetchJsonWithPolling(url, tries = cfg.maxPollTries, intervalMs = cfg.pollIntervalMs) {
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.ok) return res.json();
+    if (res.status >= 500) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody.error || `Server error (${res.status})`);
+    }
+    await new Promise((r) => setTimeout(r, intervalMs));
+  }
+  throw new Error('Timed out waiting for analysis artifacts');
+}
+
+async function pollUntilReady(owner, repo) {
+  for (let i = 0; i < cfg.maxPollTries; i++) {
+    try {
+      const stRes = await fetch(
+        `${cfg.statusUrl}?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+        { cache: 'no-store' }
+      );
+      if (stRes.ok) {
+        const st = await stRes.json();
+        if (st.step_label) setStatus(st.step_label, `${owner}/${repo}`);
+        if (st.status === 'error') {
+          throw new Error(st.error || 'Repository analysis failed');
+        }
+        if (st.status === 'completed') {
+          break;
+        }
+      }
+    } catch (err) {
+      if (err.message && err.message !== 'Failed to fetch') throw err;
+    }
+    await new Promise((r) => setTimeout(r, cfg.pollIntervalMs));
+  }
+
+  const base = `${cfg.pagesBase}/insights/${owner}/${repo}`;
+  const [insights, suggestions, codemap] = await Promise.all([
+    fetchJsonWithPolling(`${base}.json`, 15, cfg.pollIntervalMs),
+    fetchJsonWithPolling(`${base}-suggestions.json`, 15, cfg.pollIntervalMs),
+    fetchJsonWithPolling(`${base}-codemap.json`, 15, cfg.pollIntervalMs),
+  ]);
+  return { insights, suggestions, codemap };
+}
+
+document.getElementById('analyze-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('repo-url').value.trim();
+  const parsed = toOwnerRepo(input);
+  if (!parsed) {
+    setStatus('Please enter a valid public GitHub repository URL: https://github.com/owner/repo.git');
+    return;
+  }
+
+  const submitBtn = document.getElementById('analyze-submit');
+  submitBtn.disabled = true;
+  setStatus('Dispatching analysis workflow...', `${parsed.owner}/${parsed.repo}`);
+
+  try {
+    const resp = await fetch(cfg.dispatchUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ repo_url: input }),
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+    const dispatchInfo = await resp.json();
+
+    if (dispatchInfo.status === 'cached') {
+      setStatus('Loading cached insights...', `${parsed.owner}/${parsed.repo}`);
+      const base = `${cfg.pagesBase}/insights/${parsed.owner}/${parsed.repo}`;
+      const [insights, suggestions, codemap] = await Promise.all([
+        fetchJsonWithPolling(`${base}.json`, 5, 500),
+        fetchJsonWithPolling(`${base}-suggestions.json`, 5, 500),
+        fetchJsonWithPolling(`${base}-codemap.json`, 5, 500),
+      ]);
+      loadBundles(insights, suggestions, codemap);
+      setStatus('Loaded cached analysis.', `${parsed.owner}/${parsed.repo} · ${insights.repo?.head_sha?.slice(0, 7) || ''}`);
+    } else {
+      setStatus('Analysis queued. Tracking progress...', `${parsed.owner}/${parsed.repo}`);
+      const { insights, suggestions, codemap } = await pollUntilReady(parsed.owner, parsed.repo);
+      loadBundles(insights, suggestions, codemap);
+      setStatus('Analysis complete.', `${parsed.owner}/${parsed.repo} · ${insights.repo?.head_sha?.slice(0, 7) || ''}`);
+    }
+  } catch (err) {
+    setStatus(`Error: ${err.message}`, `${parsed.owner}/${parsed.repo}`);
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+function loadBundles(insights, suggestions, codemap) {
+  activeBundle = { insights, suggestions, codemap };
+  document.getElementById('empty-state').hidden = true;
+  renderOverview(insights);
+  renderCodeMap(codemap);
+  renderEvolution(codemap);
+  renderRefactorAndSuggestions(insights, suggestions);
+  renderJsonTab();
+  switchTab('overview');
+}
+
+function statusClass(val) {
+  const v = String(val || '').toLowerCase();
+  if (v === 'healthy' || v === 'low' || v === 'decreasing') return 'state-ok';
+  if (v === 'critical' || v === 'high' || v === 'increasing') return 'state-err';
+  return 'state-warn';
+}
+
+function renderOverview(data) {
+  const ai = data.ai || {};
+  const banner = document.getElementById('ai-banner');
+  if (ai.status === 'missing_api_key') {
+    banner.hidden = false;
+    banner.className = 'ai-banner is-warn';
+    banner.textContent = ai.error_message || 'GEMINI_API_KEY is not configured. Showing deterministic Stage 1 metrics.';
+  } else if (ai.status === 'error') {
+    banner.hidden = false;
+    banner.className = 'ai-banner is-error';
+    banner.textContent = ai.error_message || 'AI synthesis encountered an error.';
+  } else {
+    banner.hidden = true;
+  }
+
+  const m = data.metrics || {};
+  const tce = data.test_coevolution || {};
+  const kpis = [
+    { label: 'Analyzed Files', value: m.total_files ?? 0, sub: `${(m.total_loc ?? 0).toLocaleString()} lines` },
+    { label: 'Commit History', value: m.total_commits ?? 0, sub: 'Parsed commits' },
+    { label: 'Maintainability', value: Math.round(m.maintainability_index ?? 0), sub: '0–100 index' },
+    { label: 'Avg Complexity', value: Number(m.average_complexity ?? 0).toFixed(2), sub: `Quality ${m.code_quality_score ?? 0}/100` },
+    { label: 'Test Co-Evolution', value: `${tce.commits_with_tests_pct ?? 0}%`, sub: `${tce.test_file_count ?? 0} test files` },
+    { label: 'Knowledge Silos', value: (data.bus_factor || []).filter((b) => b.is_silo).length, sub: `${(data.temporal_coupling || []).length} co-change pairs` },
+  ];
+
+  document.getElementById('kpi-strip').innerHTML = kpis
+    .map(
+      (k) => `
+      <div class="kpi-cell">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-value">${esc(k.value)}</div>
+        <div class="kpi-sub">${esc(k.sub)}</div>
+      </div>`
+    )
+    .join('');
+
+  const modelMeta = ai.models_used
+    ? `${ai.provider || 'gemini'} · ${ai.models_used.storytellingAndSummary} / ${ai.models_used.refactorAndArchitecture}`
+    : '';
+  document.getElementById('ai-model-meta').textContent = modelMeta;
+  document.getElementById('executive-summary').textContent =
+    ai.executive_summary ||
+    `Analyzed ${m.total_files ?? 0} files across ${m.total_commits ?? 0} commits with an average complexity of ${Number(m.average_complexity ?? 0).toFixed(2)} and maintainability index of ${Math.round(m.maintainability_index ?? 0)}.`;
+
+  const onboardingEl = document.getElementById('onboarding-list');
+  const steps = ai.onboarding_guide || [];
+  onboardingEl.innerHTML = steps.length
+    ? steps
+        .map(
+          (s) =>
+            `<li><code>${esc(s.file_path)}</code> — <strong>${esc(s.role)}</strong>: ${esc(s.reason)}</li>`
+        )
+        .join('')
+    : '<li class="muted">Configure GEMINI_API_KEY in secrets to generate an AI-guided reading tour.</li>';
+
+  document.querySelector('#subsystem-table tbody').innerHTML = (data.subsystem_health || [])
+    .map(
+      (s) => `
+      <tr>
+        <td class="mono-path">${esc(s.name)}</td>
+        <td><span class="state-text ${statusClass(s.status)}">${esc(s.status)}</span></td>
+        <td>${esc(s.complexity_trend)}</td>
+        <td class="num">${Math.round(s.score ?? 0)}</td>
+        <td>${esc((s.issues || []).join('; ') || 'Nominal')}</td>
+      </tr>`
+    )
+    .join('');
+
+  document.querySelector('#alerts-table tbody').innerHTML = (data.refactor_alerts || []).length
+    ? data.refactor_alerts
+        .map(
+          (a) => `
+        <tr>
+          <td class="mono-path">${esc(a.file_path)}</td>
+          <td><span class="state-text ${statusClass(a.severity)}">${esc(a.severity)}</span></td>
+          <td>${esc(a.reason)}</td>
+          <td>${esc(a.suggested_action)}</td>
+        </tr>`
+        )
+        .join('')
+    : '<tr><td colspan="4" class="muted">No high-priority refactor alerts detected.</td></tr>';
+
+  document.querySelector('#danger-table tbody').innerHTML = (data.danger_zone || [])
+    .map(
+      (d) => `
+      <tr>
+        <td class="mono-path">${esc(d.file_path)}</td>
+        <td class="num">${esc(d.churn)}</td>
+        <td class="num">${esc(d.complexity)}</td>
+        <td class="num">${esc(d.lines)}</td>
+        <td class="num">${Number(d.hotspot_score ?? 0).toFixed(2)}</td>
+      </tr>`
+    )
+    .join('');
+
+  document.querySelector('#bus-factor-table tbody').innerHTML = (data.bus_factor || []).length
+    ? data.bus_factor
+        .map(
+          (b) => `
+        <tr>
+          <td class="mono-path">${esc(b.file_path)}</td>
+          <td>${esc(b.primary_author)}</td>
+          <td class="num">${esc(b.author_count)}</td>
+          <td class="num"><span class="state-text ${b.is_silo ? 'state-warn' : 'state-ok'}">${esc(b.primary_share_pct)}%</span></td>
+        </tr>`
+        )
+        .join('')
+    : '<tr><td colspan="4" class="muted">No multi-commit contributor concentration data available.</td></tr>';
+
+  document.querySelector('#coupling-table tbody').innerHTML = (data.temporal_coupling || []).length
+    ? data.temporal_coupling
+        .map(
+          (c) => `
+        <tr>
+          <td class="mono-path">${esc(c.file_a)}</td>
+          <td class="mono-path">${esc(c.file_b)}</td>
+          <td class="num">${esc(c.co_change_count)}</td>
+          <td class="num">${Math.round((c.confidence ?? 0) * 100)}%</td>
+        </tr>`
+        )
+        .join('')
+    : '<tr><td colspan="4" class="muted">No frequent co-change coupling pairs detected.</td></tr>';
+}
+
+function renderCodeMap(codemapBundle) {
+  const map = codemapBundle?.codemap || { nodes: [], links: [], metadata: {} };
+  const container = document.getElementById('codemap-canvas');
+  container.innerHTML = '';
+
+  const meta = map.metadata || {};
+  document.getElementById('codemap-stats').innerHTML = `
+    <div>Modules: <strong>${esc(meta.total_modules ?? map.nodes.length)}</strong></div>
+    <div>Dependencies: <strong>${esc(meta.total_dependencies ?? map.links.length)}</strong></div>
+    <div>Avg Dependencies: <strong>${esc(meta.avg_dependencies ?? 0)}</strong></div>
+  `;
+
+  if (typeof THREE === 'undefined' || map.nodes.length === 0) {
+    container.innerHTML = '<p class="muted" style="padding:20px;">No modules available to render 3D map.</p>';
+    return;
+  }
+
+  const width = container.clientWidth || 720;
+  const height = container.clientHeight || 540;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 1000);
+  camera.position.z = 44;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+  dirLight.position.set(16, 22, 24);
+  scene.add(dirLight);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  map.nodes.forEach((node) => {
+    const colorHex = node.health_score >= 80 ? 0x22c55e : node.health_score >= 60 ? 0xf59e0b : 0xef4444;
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(node.size || 1, 18, 18),
+      new THREE.MeshPhongMaterial({ color: colorHex })
+    );
+    mesh.position.set(node.x, node.y, node.z);
+    mesh.userData = node;
+    group.add(mesh);
+  });
+
+  (map.links || []).forEach((link) => {
+    const start = map.nodes[link.source];
+    const end = map.nodes[link.target];
+    if (!start || !end) return;
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(start.x, start.y, start.z),
+      new THREE.Vector3(end.x, end.y, end.z),
+    ]);
+    const line = new THREE.Line(
+      geo,
+      new THREE.LineBasicMaterial({ color: 0x64748b, opacity: 0.45, transparent: true })
+    );
+    group.add(line);
+  });
+
+  let controls = null;
+  if (typeof THREE.OrbitControls === 'function') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+  }
+
+  let tooltip = document.querySelector('.codemap-tooltip');
+  if (!tooltip) {
+    tooltip = document.createElement('div');
+    tooltip.className = 'codemap-tooltip';
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+  }
+
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const showModuleDetails = (node) => {
+    document.getElementById('codemap-selected').innerHTML = `
+      <div class="mono-path">${esc(node.name)}</div>
+      <div>Health Score: <strong>${Math.round(node.health_score)}/100</strong></div>
+      <div>Relative Size: <strong>${esc(node.size)}</strong></div>
+      <div>Issues: <strong>${esc((node.issues || []).join(', ') || 'None')}</strong></div>
+    `;
+  };
+
+  renderer.domElement.addEventListener('mousemove', (ev) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(group.children.filter((c) => c.type === 'Mesh'));
+    if (hits.length > 0 && hits[0].object.userData?.name) {
+      const n = hits[0].object.userData;
+      tooltip.hidden = false;
+      tooltip.style.left = `${ev.clientX + 12}px`;
+      tooltip.style.top = `${ev.clientY + 12}px`;
+      tooltip.innerHTML = `<strong>${esc(n.name)}</strong><br/>Health: ${Math.round(n.health_score)}/100`;
+    } else {
+      tooltip.hidden = true;
+    }
+  });
+
+  renderer.domElement.addEventListener('click', (ev) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(group.children.filter((c) => c.type === 'Mesh'));
+    if (hits.length > 0 && hits[0].object.userData?.name) {
+      showModuleDetails(hits[0].object.userData);
+    }
+  });
+
+  renderer.domElement.addEventListener('mouseleave', () => {
+    tooltip.hidden = true;
+  });
+
+  const animate = () => {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    group.rotation.y += 0.0012;
+    renderer.render(scene, camera);
+  };
+  animate();
+
+  threeState = {
+    resize() {
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 540;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    },
+  };
+}
+
+function renderEvolution(codemapBundle) {
+  const timeline = codemapBundle?.evolution_timeline || [];
+  const chartEl = document.getElementById('timeline-chart');
+  chartEl.innerHTML = '';
+
+  if (typeof d3 !== 'undefined' && timeline.length > 0) {
+    const items = [...timeline].reverse().slice(-30);
+    const width = Math.max(640, items.length * 24);
+    const height = 200;
+    const pad = { top: 16, right: 16, bottom: 28, left: 42 };
+    const maxChurn = d3.max(items, (d) => d.insertions + d.deletions) || 10;
+
+    const x = d3
+      .scaleBand()
+      .domain(items.map((d, i) => `${d.sha}-${i}`))
+      .range([pad.left, width - pad.right])
+      .padding(0.25);
+
+    const y = d3.scaleLinear().domain([0, maxChurn]).nice().range([height - pad.bottom, pad.top]);
+
+    const svg = d3.select(chartEl).append('svg').attr('width', width).attr('height', height);
+    svg
+      .append('g')
+      .attr('transform', `translate(${pad.left},0)`)
+      .call(d3.axisLeft(y).ticks(4))
+      .attr('color', '#94a3b8');
+
+    svg
+      .selectAll('rect')
+      .data(items)
+      .enter()
+      .append('rect')
+      .attr('x', (d, i) => x(`${d.sha}-${i}`))
+      .attr('y', (d) => y(d.insertions + d.deletions))
+      .attr('width', x.bandwidth())
+      .attr('height', (d) => Math.max(2, height - pad.bottom - y(d.insertions + d.deletions)))
+      .attr('fill', (d) => (d.complexity_delta > 0.5 ? '#f59e0b' : '#38bdf8'))
+      .append('title')
+      .text((d) => `${d.sha} (${d.date.slice(0, 10)})\n${d.message}\n+${d.insertions}/-${d.deletions}`);
+  } else {
+    chartEl.innerHTML = '<p class="muted">No commit timeline data available.</p>';
+  }
+
+  const phasesEl = document.getElementById('evolution-phases');
+  const phases = codemapBundle?.evolution_phases || [];
+  phasesEl.innerHTML = phases.length
+    ? phases
+        .map(
+          (p) => `
+      <div class="list-item">
+        <div class="list-item-title">${esc(p.phase)}</div>
+        <div class="list-item-meta">${esc(p.timeframe)} · ${esc((p.key_areas || []).join(', '))}</div>
+        <div>${esc(p.summary)}</div>
+      </div>`
+        )
+        .join('')
+    : '<p class="muted">AI evolution phases appear when GEMINI_API_KEY is configured.</p>';
+
+  const storiesEl = document.getElementById('commit-stories');
+  const stories = codemapBundle?.commit_stories || [];
+  storiesEl.innerHTML = stories.length
+    ? stories
+        .map(
+          (s) => `
+      <div class="list-item">
+        <div class="list-item-title">${esc(s.title)}</div>
+        <div class="list-item-meta">${esc(s.sha)} · Risk: ${esc(s.risk_level)} · ${esc((s.affected_components || []).join(', '))}</div>
+        <div><strong>Purpose:</strong> ${esc(s.purpose)}</div>
+        <div><strong>Impact:</strong> ${esc(s.impact)}</div>
+      </div>`
+        )
+        .join('')
+    : '<p class="muted">AI commit storytelling appears when GEMINI_API_KEY is configured.</p>';
+}
+
+function renderRefactorAndSuggestions(insights, suggestions) {
+  const guidesEl = document.getElementById('refactor-guides-list');
+  const guides = insights?.ai?.refactor_guides || [];
+  guidesEl.innerHTML = guides.length
+    ? guides
+        .map(
+          (g) => `
+      <div class="list-item">
+        <div class="list-item-title">${esc(g.recommended_pattern)} — <span class="mono-path">${esc(g.file_path)}</span></div>
+        <div class="list-item-meta">Severity: ${esc(g.severity)} · Effort: ${esc(g.estimated_effort)} · Smells: ${esc((g.code_smells || []).join(', '))}</div>
+        <div>${esc(g.expected_impact)}</div>
+        <ul>${(g.concrete_steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ul>
+      </div>`
+        )
+        .join('')
+    : '<p class="muted">AI-generated deep refactor guides appear when GEMINI_API_KEY is configured.</p>';
+
+  const drawSuggestions = () => {
+    const query = document.getElementById('suggestions-search').value.trim().toLowerCase();
+    const listEl = document.getElementById('suggestions-list');
+    const all = [
+      ...(suggestions?.project_scope || []),
+      ...(suggestions?.subsystem_scope || []),
+      ...(suggestions?.file_scope || []),
+      ...(suggestions?.pattern_scope || []),
+    ];
+
+    const filtered = all.filter((s) => {
+      if (activeScope !== 'all' && s.scope !== activeScope) return false;
+      if (!query) return true;
+      return JSON.stringify(s).toLowerCase().includes(query);
+    });
+
+    listEl.innerHTML = filtered.length
+      ? filtered
+          .map(
+            (s, idx) => `
+        <div class="suggestion-row" data-idx="${idx}">
+          <div>
+            <h3>${esc(s.title)}</h3>
+            <p>${esc(s.description)}</p>
+            <div class="list-item-meta">${esc(s.scope)} · Priority: ${esc(s.priority)} · ROI: ${esc(s.estimated_roi)} · Effort: ${esc(s.estimated_effort)}</div>
+          </div>
+          <button type="button" class="btn-secondary">Inspect</button>
+        </div>`
+          )
+          .join('')
+      : '<p class="muted">No suggestions match the current filter.</p>';
+
+    listEl.querySelectorAll('.suggestion-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const item = filtered[Number(row.dataset.idx)];
+        if (item) openSuggestionModal(item);
+      });
+    });
+  };
+
+  document.querySelectorAll('#scope-filter .seg-btn').forEach((btn) => {
+    btn.onclick = () => {
+      activeScope = btn.dataset.scope;
+      document.querySelectorAll('#scope-filter .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      drawSuggestions();
+    };
+  });
+  document.getElementById('suggestions-search').oninput = drawSuggestions;
+  drawSuggestions();
+}
+
+function openSuggestionModal(item) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal';
+  overlay.innerHTML = `
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>${esc(item.title)}</h3>
+        <button type="button" class="btn-secondary modal-close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="list-item-meta">${esc(item.scope)} · Priority: ${esc(item.priority)} · Confidence: ${esc(item.confidence_score)} · ROI: ${esc(item.estimated_roi)} · Horizon: ${esc(item.horizon)}</div>
+        <p>${esc(item.description)}</p>
+        ${(item.locations || []).length ? `<div><strong>Locations:</strong> ${(item.locations || []).map((l) => `<code>${esc(l.file_path)}</code>`).join(', ')}</div>` : ''}
+        <div><strong>Actions:</strong><ul>${(item.actions || []).map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>
+        <div><strong>Rationale:</strong><ul>${(item.rationale || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      </div>
+    </div>
+  `;
+  const close = () => overlay.remove();
+  overlay.querySelector('.modal-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  document.body.appendChild(overlay);
+}
+
+// --- JSON Tree Inspector ---
+function createJsonNode(key, value, root = false) {
   const node = document.createElement('div');
   node.className = 'json-node';
-  node.setAttribute('role', 'treeitem');
-  node.setAttribute('tabindex', '0');
-  node.dataset.path = path.join('.');
-
   const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
   const hasChildren = type === 'object' || type === 'array';
+  const children = document.createElement('div');
+  children.className = 'json-children';
+  children.hidden = !root;
 
   if (hasChildren) {
     const toggle = document.createElement('button');
+    toggle.type = 'button';
     toggle.className = 'toggle';
-    toggle.setAttribute('aria-label', 'Toggle');
-    toggle.setAttribute('aria-expanded', String(root));
     toggle.textContent = root ? '−' : '+';
-    node.appendChild(toggle);
-    toggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!expanded));
-      toggle.textContent = expanded ? '+' : '−';
-      children.hidden = expanded;
+    toggle.addEventListener('click', () => {
+      const open = children.hidden;
+      children.hidden = !open;
+      toggle.textContent = open ? '−' : '+';
     });
+    node.appendChild(toggle);
   }
 
   const keyEl = document.createElement('span');
   keyEl.className = 'json-key';
-  keyEl.textContent = key !== null ? `${key}` : (type === 'array' ? '[ ]' : '{ }');
+  keyEl.textContent = key !== null ? key : type === 'array' ? '[ ]' : '{ }';
   node.appendChild(keyEl);
 
   if (!hasChildren) {
@@ -82,801 +648,65 @@ function createNode({ key, value, path, root = false }) {
     node.appendChild(delim);
 
     const valEl = document.createElement('span');
-    const valType = value === null ? 'null' : typeof value;
-    valEl.className = `json-value ${valType}`;
+    valEl.className = `json-value ${type}`;
     valEl.textContent = typeof value === 'string' ? `"${value}"` : String(value);
     node.appendChild(valEl);
-  }
-
-  // Copy button for segment
-  const copyBtn = document.createElement('button');
-  copyBtn.className = 'copy-segment';
-  copyBtn.textContent = 'Copy';
-  copyBtn.setAttribute('aria-label', 'Copy segment');
-  copyBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    try {
-      const segment = serializeSegment(value);
-      navigator.clipboard.writeText(segment);
-    } catch {}
-  });
-  node.appendChild(copyBtn);
-
-  let children = document.createElement('div');
-  children.className = 'json-children';
-  children.hidden = !root;
-  if (hasChildren) {
+  } else {
     const entries = Array.isArray(value) ? value.map((v, i) => [String(i), v]) : Object.entries(value);
-    for (const [k, v] of entries) {
-      children.appendChild(createNode({ key: k, value: v, path: [...path, k] }));
-    }
+    entries.forEach(([k, v]) => children.appendChild(createJsonNode(k, v, false)));
     node.appendChild(children);
   }
-
-  // Keyboard navigation
-  node.addEventListener('keydown', (e) => {
-    const focusable = [...node.parentElement.querySelectorAll('.json-node')];
-    const idx = focusable.indexOf(node);
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = focusable[idx + 1];
-      if (next) next.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = focusable[idx - 1];
-      if (prev) prev.focus();
-    } else if (e.key === 'ArrowRight' && hasChildren) {
-      const toggle = node.querySelector('.toggle');
-      if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click();
-    } else if (e.key === 'ArrowLeft' && hasChildren) {
-      const toggle = node.querySelector('.toggle');
-      if (toggle && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
-    }
-  });
 
   return node;
 }
 
-function renderJsonViewer(container, data) {
-  container.innerHTML = '';
-  const root = createNode({ key: null, value: data, path: [], root: true });
-  container.appendChild(root);
+function renderJsonTab() {
+  const data = activeBundle[activeRawTab];
+  const treeEl = document.getElementById('json-tree');
+  const rawEl = document.getElementById('json-raw');
+  treeEl.innerHTML = '';
+  if (!data) {
+    rawEl.textContent = '';
+    return;
+  }
+  treeEl.appendChild(createJsonNode(null, data, true));
+  rawEl.textContent = JSON.stringify(data, null, 2);
 }
 
-function highlightMatches(container, query) {
-  const nodes = container.querySelectorAll('.json-node');
-  nodes.forEach(n => n.classList.remove('highlight'));
-  if (!query) return;
-  const lower = query.toLowerCase();
-  nodes.forEach(n => {
-    const text = n.textContent.toLowerCase();
-    if (text.includes(lower)) {
+document.querySelectorAll('#json-bundle-switch .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeRawTab = btn.dataset.bundle;
+    document.querySelectorAll('#json-bundle-switch .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+    renderJsonTab();
+  });
+});
+
+document.getElementById('json-toggle-raw').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  const showRaw = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(showRaw));
+  document.getElementById('json-raw').hidden = !showRaw;
+  document.getElementById('json-tree').hidden = showRaw;
+});
+
+document.getElementById('json-copy').addEventListener('click', () => {
+  const txt = document.getElementById('json-raw').textContent;
+  if (txt) navigator.clipboard.writeText(txt);
+});
+
+document.getElementById('json-search').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  const nodes = document.querySelectorAll('#json-tree .json-node');
+  nodes.forEach((n) => n.classList.remove('highlight'));
+  if (!q) return;
+  nodes.forEach((n) => {
+    if (n.textContent.toLowerCase().includes(q)) {
       n.classList.add('highlight');
-      const toggle = n.querySelector('.toggle');
-      const children = n.querySelector('.json-children');
-      if (toggle && children && children.hidden) toggle.click();
+      const childBox = n.querySelector(':scope > .json-children');
+      if (childBox && childBox.hidden) {
+        const toggle = n.querySelector(':scope > .toggle');
+        if (toggle) toggle.click();
+      }
     }
   });
-}
-
-function serializeSegment(value) {
-  try {
-    return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
-  }
-}
-
-function setupPanel({ viewerId, rawId, toggleId, copyId, data, render, searchId, onSearch }) {
-  const viewer = document.getElementById(viewerId);
-  const raw = document.getElementById(rawId);
-  const toggle = document.getElementById(toggleId);
-  const copy = document.getElementById(copyId);
-  const search = searchId ? document.getElementById(searchId) : null;
-
-  render(viewer, data);
-  raw.textContent = JSON.stringify(data, null, 2);
-
-  toggle.addEventListener('click', () => {
-    const pressed = toggle.getAttribute('aria-pressed') === 'true';
-    toggle.setAttribute('aria-pressed', String(!pressed));
-    const showRaw = !pressed;
-    if (showRaw && (!raw.textContent || raw.textContent.trim() === '')) {
-      try { raw.textContent = JSON.stringify(data, null, 2); }
-      catch { raw.textContent = 'Failed to render JSON'; }
-    }
-    raw.hidden = !showRaw;
-    viewer.hidden = showRaw;
-  });
-  copy.addEventListener('click', () => navigator.clipboard.writeText(raw.textContent));
-
-  if (search && typeof onSearch === 'function') {
-    search.addEventListener('input', () => {
-      const q = search.value.trim();
-      currentSearchTerm = q;
-      onSearch(viewer, q);
-    });
-  }
-}
-
-// --- Insights Tiles Renderer ---
-function renderTileContent(value) {
-  const box = document.createElement('div');
-  if (Array.isArray(value)) {
-    const badge = document.createElement('div');
-    badge.className = 'badge';
-    badge.textContent = `${value.length} items`;
-    box.appendChild(badge);
-    const fragment = document.createDocumentFragment();
-    value.slice(0, 10).forEach((item) => {
-      const block = document.createElement('div');
-      block.className = 'kv-block';
-      if (item && typeof item === 'object') {
-        for (const [k, v] of Object.entries(item)) {
-          const line = document.createElement('div');
-          line.className = 'kv-line';
-          const key = document.createElement('span');
-          key.className = 'key';
-          key.textContent = `${k}: `;
-          const val = document.createElement('span');
-          val.className = 'val';
-          val.textContent = typeof v === 'object' ? JSON.stringify(v) : String(v);
-          line.appendChild(key);
-          line.appendChild(val);
-          block.appendChild(line);
-        }
-      } else {
-        const line = document.createElement('div');
-        line.className = 'kv-line';
-        line.textContent = String(item);
-        block.appendChild(line);
-      }
-      fragment.appendChild(block);
-    });
-    box.appendChild(fragment);
-  } else if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value)) {
-      const line = document.createElement('div');
-      line.className = 'kv-line';
-      const key = document.createElement('span');
-      key.className = 'key';
-      key.textContent = `${k}: `;
-      const val = document.createElement('span');
-      val.className = 'val';
-      val.textContent = typeof v === 'object' ? JSON.stringify(v) : String(v);
-      line.appendChild(key);
-      line.appendChild(val);
-      box.appendChild(line);
-    }
-  } else {
-    const p = document.createElement('div');
-    p.className = 'kv-line';
-    p.textContent = typeof value === 'string' ? value : String(value);
-    box.appendChild(p);
-  }
-  return box;
-}
-
-function createLabelCell(name) {
-  const cell = document.createElement('div');
-  cell.className = 'row-label';
-  const tile = document.createElement('div');
-  tile.className = 'label-tile';
-  const vt = document.createElement('div');
-  vt.className = 'vertical-text';
-  vt.textContent = splitNameForVertical(name);
-  tile.appendChild(vt);
-  cell.appendChild(tile);
-  return cell;
-}
-
-function createTrackCell() {
-  const cell = document.createElement('div');
-  cell.className = 'row-track';
-  let hoverTimer;
-  cell.addEventListener('mouseenter', () => {
-    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
-    cell.classList.add('track-hover');
-  });
-  cell.addEventListener('mouseleave', () => {
-    if (hoverTimer) { clearTimeout(hoverTimer); }
-    hoverTimer = setTimeout(() => { cell.classList.remove('track-hover'); }, 2000);
-  });
-  return cell;
-}
-
-function addTiles(track, group) {
-  for (const [key, value] of group) {
-    const tile = document.createElement('div');
-    tile.className = 'tile';
-    tile.tabIndex = 0;
-    const title = document.createElement('h3');
-    title.textContent = key;
-    tile.appendChild(title);
-    tile.appendChild(renderTileContent(value));
-    track.appendChild(tile);
-
-    // Attach value for modal and search
-    tile.__value = value;
-    tile.__title = key;
-
-    tile.addEventListener('click', () => openTileModal(key, value));
-  }
-}
-
-function renderInsightsTiles(container, data) {
-  container.innerHTML = '';
-  const makeRow = (name, group) => {
-    const label = createLabelCell(name);
-    const track = createTrackCell();
-    addTiles(track, group);
-    container.appendChild(label);
-    container.appendChild(track);
-  };
-
-  // Dashboard row
-  if (data.dashboard && typeof data.dashboard === 'object') {
-    const entries = Object.entries(data.dashboard).filter(([k]) => k !== 'generated_at');
-    makeRow('Dashboard', entries);
-  }
-
-  // subsystem_health row (array -> tiles per item)
-  if (Array.isArray(data.subsystem_health) && data.subsystem_health.length > 0) {
-    const group = data.subsystem_health.map((item, idx) => [`item_${idx + 1}`, item]);
-    makeRow('subsystem_health', group);
-  }
-
-  // refactor_alerts row (array -> tiles per alert)
-  if (Array.isArray(data.refactor_alerts) && data.refactor_alerts.length > 0) {
-    const group = data.refactor_alerts.map((item, idx) => [`alert_${idx + 1}`, item]);
-    makeRow('refactor_alerts', group);
-  }
-
-  // metrics row (object -> tiles per key)
-  if (data.metrics && typeof data.metrics === 'object') {
-    const entries = Object.entries(data.metrics);
-    if (entries.length > 0) makeRow('metrics', entries);
-  }
-
-  // predictions row (object with arrays)
-  if (data.predictions && typeof data.predictions === 'object') {
-    const group = [];
-    for (const [k, v] of Object.entries(data.predictions)) {
-      if (Array.isArray(v) && v.length === 0) continue;
-      if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0) continue;
-      group.push([k, v]);
-    }
-    if (group.length > 0) makeRow('predictions', group);
-  }
-
-  // risk_areas row
-  if (Array.isArray(data.risk_areas) && data.risk_areas.length > 0) {
-    const group = data.risk_areas.map((item, idx) => [`risk_${idx + 1}`, item]);
-    makeRow('risk_areas', group);
-  }
-}
-
-// --- Modal behavior ---
-function openTileModal(title, value) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-
-  const modal = document.createElement('div');
-  modal.className = 'modal-content';
-
-  const header = document.createElement('div');
-  header.className = 'modal-header';
-  const h = document.createElement('h3');
-  h.className = 'modal-title';
-  h.textContent = title;
-  const close = document.createElement('button');
-  close.className = 'modal-close';
-  close.textContent = 'Close';
-
-  const body = document.createElement('div');
-  body.className = 'modal-body';
-  const rendered = renderFullTextContent(value);
-  body.appendChild(rendered);
-  if (currentSearchTerm && currentSearchTerm.trim()) {
-    applyTextHighlights(rendered, currentSearchTerm);
-  }
-
-  const copyAll = document.createElement('button');
-  copyAll.className = 'modal-copy';
-  copyAll.textContent = 'Copy All';
-  copyAll.addEventListener('click', () => {
-    const lines = [];
-    body.querySelectorAll('.kv-line').forEach(line => {
-      const keyEl = line.querySelector('.key');
-      const valEl = line.querySelector('.val');
-      if (keyEl && valEl) {
-        lines.push(`${keyEl.textContent}${valEl.textContent}`);
-      } else if (valEl) {
-        lines.push(valEl.textContent);
-      } else {
-        const txt = line.textContent.replace(/^\s*Copy\s*/,'').trim();
-        if (txt) lines.push(txt);
-      }
-    });
-    const payload = `${title}\n\n${lines.join('\n')}`;
-    navigator.clipboard.writeText(payload);
-  });
-
-  const actions = document.createElement('div');
-  actions.className = 'modal-actions';
-  actions.appendChild(copyAll);
-  actions.appendChild(close);
-  header.appendChild(h);
-  header.appendChild(actions);
-  modal.appendChild(header);
-  modal.appendChild(body);
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
-
-  const dispose = () => {
-    document.body.removeChild(overlay);
-  };
-  close.addEventListener('click', dispose);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) dispose(); });
-  document.addEventListener('keydown', function escHandler(e) {
-    if (e.key === 'Escape') {
-      document.removeEventListener('keydown', escHandler);
-      dispose();
-    }
-  });
-  close.focus();
-}
-
-// --- Search behavior ---
-function clearHighlights(container) {
-  container.querySelectorAll('.tile.highlight').forEach(el => el.classList.remove('highlight'));
-  container.querySelectorAll('.tile.match').forEach(el => el.classList.remove('match'));
-  container.querySelectorAll('.bar.match').forEach(el => el.classList.remove('match'));
-  container.querySelectorAll('.match-text').forEach(span => {
-    const parent = span.parentNode;
-    if (!parent) return;
-    span.replaceWith(document.createTextNode(span.textContent));
-    parent.normalize();
-  });
-}
-
-function searchInsightsTiles(container, query) {
-  clearHighlights(container);
-  if (!query) return;
-  const tiles = Array.from(container.querySelectorAll('.tile'));
-  const lower = query.toLowerCase();
-  tiles.forEach(t => {
-    const text = `${t.__title || ''} ${t.textContent || ''}`.toLowerCase();
-    if (text.includes(lower)) {
-      t.classList.add('match');
-      applyTextHighlights(t, query);
-    }
-  });
-}
-
-function applyTextHighlights(root, term) {
-  if (!term) return;
-  const lc = term.toLowerCase();
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      const val = (node.nodeValue || '').trim();
-      if (!val) return NodeFilter.FILTER_SKIP;
-      return val.toLowerCase().includes(lc) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-    }
-  });
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-    const text = node.nodeValue;
-    const idx = text.toLowerCase().indexOf(lc);
-    if (idx === -1) return;
-    const before = text.slice(0, idx);
-    const match = text.slice(idx, idx + term.length);
-    const after = text.slice(idx + term.length);
-    const frag = document.createDocumentFragment();
-    if (before) frag.appendChild(document.createTextNode(before));
-    const mark = document.createElement('span');
-    mark.className = 'match-text';
-    mark.textContent = match;
-    frag.appendChild(mark);
-    if (after) frag.appendChild(document.createTextNode(after));
-    node.parentNode.replaceChild(frag, node);
-  });
-}
-
-// --- Full text renderer for modal ---
-function renderFullTextContent(value) {
-  const box = document.createElement('div');
-  const appendKV = (parent, k, v) => {
-    const line = document.createElement('div');
-    line.className = 'kv-line seg-line';
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'copy-segment';
-    copyBtn.textContent = 'Copy';
-    copyBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navigator.clipboard.writeText(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
-    });
-    const key = document.createElement('span');
-    key.className = 'key';
-    key.textContent = `${k}: `;
-    const val = document.createElement('span');
-    val.className = 'val';
-    val.textContent = typeof v === 'object' ? JSON.stringify(v) : String(v);
-    line.appendChild(copyBtn);
-    line.appendChild(key);
-    line.appendChild(val);
-    parent.appendChild(line);
-  };
-
-  if (Array.isArray(value)) {
-    value.forEach((item, idx) => {
-      const block = document.createElement('div');
-      block.className = 'kv-block';
-      if (item && typeof item === 'object') {
-        for (const [k, v] of Object.entries(item)) appendKV(block, k, v);
-      } else {
-        appendKV(block, `item_${idx + 1}`, item);
-      }
-      box.appendChild(block);
-    });
-  } else if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value)) appendKV(box, k, v);
-  } else {
-    appendKV(box, 'value', value);
-  }
-  return box;
-}
-
-// --- Suggestions bars renderer ---
-function renderSuggestionsBars(container, data) {
-  container.innerHTML = '';
-  const renderBar = (scope, items) => {
-    const bar = document.createElement('div');
-    bar.className = 'bar';
-    bar.tabIndex = 0;
-    bar.__title = scope;
-    const title = document.createElement('h3');
-    title.className = 'bar-title';
-    title.textContent = scope;
-    const count = document.createElement('span');
-    count.className = 'bar-count';
-    count.textContent = `${items.length} items`;
-    bar.appendChild(title);
-    bar.appendChild(count);
-    bar.addEventListener('click', () => openSuggestionsModal(scope, items));
-    container.appendChild(bar);
-  };
-
-  const renderValueBar = (scope, value) => {
-    const bar = document.createElement('div');
-    bar.className = 'bar';
-    const title = document.createElement('h3');
-    title.className = 'bar-title';
-    title.textContent = scope;
-    const val = document.createElement('span');
-    val.className = 'bar-count';
-    val.textContent = typeof value === 'object' ? JSON.stringify(value) : String(value);
-    bar.appendChild(title);
-    bar.appendChild(val);
-    bar.addEventListener('click', () => openSuggestionsValueModal(scope, value));
-    container.appendChild(bar);
-  };
-
-  // Shape 1: { suggestions: [...] }
-  if (Array.isArray(data?.suggestions)) {
-    const groups = new Map();
-    data.suggestions.forEach(s => {
-      const scope = s.scope || s.metadata?.scope || 'unknown_scope';
-      if (!groups.has(scope)) groups.set(scope, []);
-      groups.get(scope).push(s);
-    });
-    for (const [scope, items] of groups.entries()) { if (items.length > 0) renderBar(scope, items); }
-    return;
-  }
-
-  // Shape 2: array of suggestions
-  if (Array.isArray(data)) {
-    const groups = new Map();
-    data.forEach(s => {
-      const scope = s.scope || s.metadata?.scope || 'unknown_scope';
-      if (!groups.has(scope)) groups.set(scope, []);
-      groups.get(scope).push(s);
-    });
-    for (const [scope, items] of groups.entries()) { if (items.length > 0) renderBar(scope, items); }
-    return;
-  }
-
-  // Shape 3: object of arrays keyed by scope (e.g., project_scope, subsystem_scope, file_scope)
-  if (data && typeof data === 'object') {
-    const entries = Object.entries(data);
-    if (entries.length === 0) return;
-    entries.forEach(([scope, items]) => {
-      if (Array.isArray(items)) {
-        if (items.length > 0) renderBar(scope, items);
-        return;
-      }
-      if (items && typeof items === 'object' && Array.isArray(items.suggestions)) {
-        if (items.suggestions.length > 0) renderBar(scope, items.suggestions);
-        return;
-      }
-      // Primitive or object value: render as value bar
-      if (items !== undefined && items !== null && !(Array.isArray(items) && items.length === 0)) {
-        renderValueBar(scope, items);
-      }
-    });
-    return;
-  }
-}
-
-// --- Suggestions search/highlight ---
-function searchSuggestionsBars(container, query) {
-  if (!query) { clearHighlights(container); return; }
-  clearHighlights(container);
-  const bars = Array.from(container.querySelectorAll('.bar'));
-  const lower = query.toLowerCase();
-  const matches = bars.filter(b => {
-    const text = `${b.__title || ''} ${b.textContent || ''}`.toLowerCase();
-    return text.includes(lower);
-  });
-  if (matches.length === 0) return;
-
-  const containerTop = container.scrollTop;
-  const scored = matches.map(b => {
-    const titleMatch = (b.__title || '').toLowerCase().includes(lower) ? 1 : 0;
-    const rowTop = b.offsetTop || 0;
-    const verticalDistance = Math.abs(rowTop - containerTop);
-    return { bar: b, score: titleMatch, dist: verticalDistance };
-  });
-  scored.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return a.dist - b.dist;
-  });
-  const match = scored[0].bar;
-
-  container.scrollTo({ top: match.offsetTop, behavior: 'smooth' });
-  match.classList.add('highlight');
-  applyTextHighlights(match, query);
-  match.focus();
-}
-
-function openSuggestionsModal(scope, items) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-
-  const modal = document.createElement('div');
-  modal.className = 'modal-content';
-
-  const header = document.createElement('div');
-  header.className = 'modal-header';
-  const h = document.createElement('h3');
-  h.className = 'modal-title';
-  h.textContent = scope;
-  const close = document.createElement('button');
-  close.className = 'modal-close';
-  close.textContent = 'Close';
-
-  const body = document.createElement('div');
-  body.className = 'modal-body';
-  items.forEach((s, idx) => {
-    const block = document.createElement('div');
-    block.className = 'kv-block';
-    const print = (k, v) => {
-      if (v === undefined || v === null) return;
-      const line = document.createElement('div');
-      line.className = 'kv-line seg-line';
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'copy-segment';
-      copyBtn.textContent = 'Copy';
-      copyBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        navigator.clipboard.writeText(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
-      });
-      const key = document.createElement('span');
-      key.className = 'key';
-      key.textContent = `${k}: `;
-      const val = document.createElement('span');
-      val.className = 'val';
-      val.textContent = typeof v === 'object' ? JSON.stringify(v) : String(v);
-      line.appendChild(copyBtn);
-      line.appendChild(key);
-      line.appendChild(val);
-      block.appendChild(line);
-    };
-    print('id', s.id);
-    print('title', s.title);
-    print('priority', s.priority);
-    print('confidence_score', s.confidence_score);
-    print('estimated_roi', s.estimated_roi);
-    print('estimated_effort', s.estimated_effort);
-    if (s.categories) print('categories', s.categories);
-    if (s.locations) print('locations', s.locations);
-    if (s.actions) print('actions', s.actions);
-    if (s.rationale) print('rationale', s.rationale);
-    if (s.horizon) print('horizon', s.horizon);
-    if (s.metadata) print('metadata', s.metadata);
-    body.appendChild(block);
-  });
-
-  const copyAll = document.createElement('button');
-  copyAll.className = 'modal-copy';
-  copyAll.textContent = 'Copy All';
-  copyAll.addEventListener('click', () => {
-    const lines = [];
-    body.querySelectorAll('.kv-line').forEach(line => {
-      const keyEl = line.querySelector('.key');
-      const valEl = line.querySelector('.val');
-      if (keyEl && valEl) {
-        lines.push(`${keyEl.textContent}${valEl.textContent}`);
-      } else if (valEl) {
-        lines.push(valEl.textContent);
-      } else {
-        const txt = line.textContent.replace(/^\s*Copy\s*/,'').trim();
-        if (txt) lines.push(txt);
-      }
-    });
-    const payload = `${scope}\n\n${lines.join('\n')}`;
-    navigator.clipboard.writeText(payload);
-  });
-
-  const actions = document.createElement('div');
-  actions.className = 'modal-actions';
-  actions.appendChild(copyAll);
-  actions.appendChild(close);
-  header.appendChild(h);
-  header.appendChild(actions);
-  modal.appendChild(header);
-  modal.appendChild(body);
-  overlay.appendChild(modal);
-  if (currentSearchTerm && currentSearchTerm.trim()) {
-    applyTextHighlights(body, currentSearchTerm);
-  }
-  document.body.appendChild(overlay);
-
-  const dispose = () => { document.body.removeChild(overlay); };
-  close.addEventListener('click', dispose);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) dispose(); });
-  document.addEventListener('keydown', function escHandler(e) {
-    if (e.key === 'Escape') { document.removeEventListener('keydown', escHandler); dispose(); }
-  });
-  close.focus();
-}
-
-function openSuggestionsValueModal(scope, value) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-
-  const modal = document.createElement('div');
-  modal.className = 'modal-content';
-
-  const header = document.createElement('div');
-  header.className = 'modal-header';
-  const h = document.createElement('h3');
-  h.className = 'modal-title';
-  h.textContent = scope;
-  const close = document.createElement('button');
-  close.className = 'modal-close';
-  close.textContent = 'Close';
-
-  const body = document.createElement('div');
-  body.className = 'modal-body';
-  const line = document.createElement('div');
-  line.className = 'kv-line seg-line';
-  const copyBtn = document.createElement('button');
-  copyBtn.className = 'copy-segment';
-  copyBtn.textContent = 'Copy';
-  copyBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(typeof value === 'object' ? JSON.stringify(value) : String(value));
-  });
-  const val = document.createElement('span');
-  val.className = 'val';
-  val.textContent = typeof value === 'object' ? JSON.stringify(value) : String(value);
-  line.appendChild(copyBtn);
-  line.appendChild(val);
-  body.appendChild(line);
-
-  const copyAll = document.createElement('button');
-  copyAll.className = 'modal-copy';
-  copyAll.textContent = 'Copy All';
-  copyAll.addEventListener('click', () => {
-    const valEl = body.querySelector('.kv-line .val');
-    const text = valEl ? valEl.textContent : (typeof value === 'object' ? JSON.stringify(value) : String(value));
-    const payload = `${scope}\n\n${text}`;
-    navigator.clipboard.writeText(payload);
-  });
-
-  const actions = document.createElement('div');
-  actions.className = 'modal-actions';
-  actions.appendChild(copyAll);
-  actions.appendChild(close);
-  header.appendChild(h);
-  header.appendChild(actions);
-  modal.appendChild(header);
-  modal.appendChild(body);
-  overlay.appendChild(modal);
-  if (currentSearchTerm && currentSearchTerm.trim()) {
-    applyTextHighlights(body, currentSearchTerm);
-  }
-  document.body.appendChild(overlay);
-
-  const dispose = () => { document.body.removeChild(overlay); };
-  close.addEventListener('click', dispose);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) dispose(); });
-  document.addEventListener('keydown', function escHandler(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', escHandler); dispose(); } });
-  close.focus();
-}
-function splitNameForVertical(name) {
-  if (!name) return '';
-  if (name.includes('_')) {
-    const parts = name.split('_');
-    if (parts.length >= 2) return parts.slice(0, 2).join('\n');
-  }
-  if (name.includes(' ')) {
-    const parts = name.split(' ');
-    if (parts.length >= 2) return parts.slice(0, 2).join('\n');
-  }
-  if (name.length > 10) {
-    const mid = Math.floor(name.length / 2);
-    return `${name.slice(0, mid)}\n${name.slice(mid)}`;
-  }
-  return name;
-}
-
-document.getElementById('analyze-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const input = document.getElementById('repo-url').value.trim();
-  const parsed = toOwnerRepo(input);
-  const status = document.getElementById('status');
-
-  // Reset viewers
-  document.getElementById('insights-viewer').innerHTML = '';
-  document.getElementById('insights-raw').textContent = '';
-  document.getElementById('suggestions-viewer').innerHTML = '';
-  document.getElementById('suggestions-raw').textContent = '';
-
-  if (!parsed) {
-    status.textContent = 'Please enter a valid GitHub repo URL: https://github.com/owner/repo.git';
-    return;
-  }
-
-  status.textContent = 'Dispatching workflow...';
-
-  try {
-    await dispatch(input);
-    status.textContent = 'Workflow queued. Waiting for results...';
-    const data = await pollInsights(parsed.owner, parsed.repo);
-    const suggestions = await pollSuggestions(parsed.owner, parsed.repo);
-    status.textContent = 'Analysis complete.';
-
-    setupPanel({
-      viewerId: 'insights-viewer',
-      rawId: 'insights-raw',
-      toggleId: 'insights-toggle',
-      copyId: 'insights-copy',
-      data,
-      render: renderInsightsTiles,
-      searchId: 'insights-search',
-      onSearch: searchInsightsTiles,
-    });
-
-    setupPanel({
-      viewerId: 'suggestions-viewer',
-      rawId: 'suggestions-raw',
-      toggleId: 'suggestions-toggle',
-      copyId: 'suggestions-copy',
-      data: suggestions,
-      render: renderSuggestionsBars,
-      searchId: 'suggestions-search',
-      onSearch: searchSuggestionsBars,
-    });
-  } catch (err) {
-    status.textContent = `Error: ${err.message}`;
-  }
 });

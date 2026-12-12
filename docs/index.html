@@ -1,50 +1,287 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>EchoLens Insights</title>
+  <meta charset="utf-8" />
+  <title>EchoLens — Codebase Intelligence Platform</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="css/pages.css">
+  <meta name="description" content="Analyze public GitHub repositories for predictive insights, 3D dependency maps, evolution timelines, commit storytelling, and AI-guided refactoring." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pages.css" />
 </head>
 <body>
-  <main class="container">
-    <h1>EchoLens Insights</h1>
-    <p>Enter a public GitHub repository URL to generate insights. The workflow will run in GitHub Actions and publish results to GitHub Pages.</p>
+  <header class="topbar">
+    <a href="#top" class="brand">EchoLens</a>
+    <nav class="topnav" aria-label="Analysis views">
+      <button type="button" class="nav-tab is-active" data-tab="overview">Overview</button>
+      <button type="button" class="nav-tab" data-tab="codemap">3D Code Map</button>
+      <button type="button" class="nav-tab" data-tab="evolution">Evolution &amp; Stories</button>
+      <button type="button" class="nav-tab" data-tab="refactor">Refactor Guide</button>
+      <button type="button" class="nav-tab" data-tab="raw">Raw JSON</button>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" id="analyze-local-btn" class="btn-secondary" hidden>Analyze Workspace</button>
+    </div>
+  </header>
 
-    <form id="analyze-form" class="form" aria-label="Analyze repository">
-      <input id="repo-url" type="url" placeholder="https://github.com/owner/repo.git" required aria-label="Repository URL" />
-      <button type="submit" aria-label="Analyze">Analyze</button>
-    </form>
-
-    <pre id="status" class="status" aria-live="polite"></pre>
-
-    <section class="panel" aria-label="Insights">
-      <header class="panel-header">
-        <h2>Insights</h2>
-        <div class="toolbar">
-          <input id="insights-search" type="search" placeholder="Search insights..." aria-label="Search insights" />
-          <button id="insights-toggle" class="toggle-view" aria-pressed="false" aria-label="Toggle raw view">Raw JSON</button>
-          <button id="insights-copy" class="copy-btn" aria-label="Copy insights">Copy</button>
-        </div>
-      </header>
-      <div id="insights-viewer" class="insights-grid" aria-label="Insights tiles"></div>
-      <pre id="insights-raw" class="output" aria-label="Insights raw" hidden></pre>
+  <main id="top" class="workspace">
+    <section class="analyzer-bar" aria-label="Analyze GitHub Repository">
+      <div class="analyzer-copy">
+        <h1>Repository Intelligence &amp; Architecture Analysis</h1>
+        <p class="subtitle">Enter a public GitHub repository URL to inspect hotspots, temporal coupling, bus factor, 3D dependencies, commit stories, and refactoring priorities.</p>
+      </div>
+      <form id="analyze-form" class="analyze-form">
+        <input
+          id="repo-url"
+          type="url"
+          placeholder="https://github.com/owner/repo.git"
+          required
+          aria-label="GitHub repository URL"
+        />
+        <button type="submit" id="analyze-submit" class="btn-primary">Analyze</button>
+      </form>
+      <div id="status-bar" class="status-bar" aria-live="polite">
+        <span id="status-text">Ready. Submit a public GitHub repository URL to begin analysis.</span>
+        <span id="repo-meta" class="meta-line"></span>
+      </div>
     </section>
 
-    <section class="panel" aria-label="Actionable Suggestions">
-      <header class="panel-header">
-        <h2>Actionable Suggestions</h2>
-        <div class="toolbar">
-          <input id="suggestions-search" type="search" placeholder="Search suggestions..." aria-label="Search suggestions" />
-          <button id="suggestions-toggle" class="toggle-view" aria-pressed="false" aria-label="Toggle raw view">Raw JSON</button>
-          <button id="suggestions-copy" class="copy-btn" aria-label="Copy suggestions">Copy</button>
+    <section id="empty-state" class="empty-state">
+      <h2>No repository loaded yet</h2>
+      <p>Paste any public GitHub repository URL above (for example, <code>https://github.com/expressjs/express.git</code>) to generate metrics, 3D dependency mapping, and AI-assisted insights.</p>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel" hidden>
+      <div id="ai-banner" class="ai-banner" hidden></div>
+
+      <div class="kpi-strip" id="kpi-strip"></div>
+
+      <div class="split-grid">
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Executive Summary</h2>
+            <span id="ai-model-meta" class="meta-line"></span>
+          </div>
+          <p id="executive-summary" class="prose-block"></p>
+          <h3 class="subheading">Where to Start Reading</h3>
+          <ol id="onboarding-list" class="onboarding-list"></ol>
+        </article>
+
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Subsystem Health</h2>
+            <span class="meta-line">Maintainability &amp; Complexity</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="subsystem-table">
+              <thead>
+                <tr>
+                  <th>Subsystem</th>
+                  <th>Status</th>
+                  <th>Trend</th>
+                  <th class="num">Score</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <div class="split-grid">
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Refactor Alerts &amp; Risk Areas</h2>
+            <span class="meta-line">Ranked by Churn &times; Complexity</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="alerts-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Severity</th>
+                  <th>Reason &amp; Impact</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Danger Zone (Churn vs. Complexity)</h2>
+            <span class="meta-line">Top Hotspots</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="danger-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th class="num">Churn</th>
+                  <th class="num">Max CC</th>
+                  <th class="num">LOC</th>
+                  <th class="num">Hotspot</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <div class="split-grid">
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Bus Factor &amp; Knowledge Silos</h2>
+            <span class="meta-line">Contributor Concentration</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="bus-factor-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Primary Author</th>
+                  <th class="num">Authors</th>
+                  <th class="num">Share</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Temporal Coupling (Co-Change Pairs)</h2>
+            <span class="meta-line">Files Edited Together</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="coupling-table">
+              <thead>
+                <tr>
+                  <th>File A</th>
+                  <th>File B</th>
+                  <th class="num">Co-Changes</th>
+                  <th class="num">Confidence</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3D CODE MAP -->
+    <section id="tab-codemap" class="tab-panel" hidden>
+      <div class="codemap-layout">
+        <div class="surface-panel codemap-stage">
+          <div class="surface-header">
+            <h2>Interactive 3D Code Map</h2>
+            <span class="meta-line">Drag to orbit · Scroll to zoom · Hover or click a module</span>
+          </div>
+          <div id="codemap-canvas" class="codemap-canvas"></div>
         </div>
-      </header>
-      <div id="suggestions-viewer" class="suggestions-bars" aria-label="Suggestions bars"></div>
-      <pre id="suggestions-raw" class="output" aria-label="Suggestions raw" hidden></pre>
+        <aside class="surface-panel codemap-sidebar">
+          <div class="surface-header">
+            <h2>Module Inspector</h2>
+          </div>
+          <div id="codemap-stats" class="meta-stack"></div>
+          <div id="codemap-selected" class="module-inspector">
+            <p class="muted">Hover or click any node in the 3D graph to inspect its health score, size, and issues.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVOLUTION & STORIES -->
+    <section id="tab-evolution" class="tab-panel" hidden>
+      <article class="surface-panel">
+        <div class="surface-header">
+          <h2>Code Evolution Timeline</h2>
+          <span class="meta-line">Insertions &amp; Deletions Across Recent Commits</span>
+        </div>
+        <div id="timeline-chart" class="timeline-chart"></div>
+      </article>
+
+      <div class="split-grid">
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Evolution Phases</h2>
+            <span class="meta-line">AI Chronological Synthesis</span>
+          </div>
+          <div id="evolution-phases" class="stack-list"></div>
+        </article>
+
+        <article class="surface-panel">
+          <div class="surface-header">
+            <h2>Change Storytelling</h2>
+            <span class="meta-line">Commit Purpose &amp; System Impact</span>
+          </div>
+          <div id="commit-stories" class="stack-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: REFACTOR GUIDE & SUGGESTIONS -->
+    <section id="tab-refactor" class="tab-panel" hidden>
+      <article class="surface-panel">
+        <div class="surface-header">
+          <h2>AI Refactor Guide</h2>
+          <span class="meta-line">Pattern-Level &amp; File-Level Recommendations</span>
+        </div>
+        <div id="refactor-guides-list" class="stack-list"></div>
+      </article>
+
+      <article class="surface-panel">
+        <div class="surface-header">
+          <h2>Actionable Suggestions</h2>
+          <div class="toolbar">
+            <div class="segmented" id="scope-filter" role="tablist" aria-label="Filter suggestions by scope">
+              <button type="button" class="seg-btn is-active" data-scope="all">All</button>
+              <button type="button" class="seg-btn" data-scope="project">Project</button>
+              <button type="button" class="seg-btn" data-scope="subsystem">Subsystem</button>
+              <button type="button" class="seg-btn" data-scope="file">File</button>
+              <button type="button" class="seg-btn" data-scope="pattern">Pattern</button>
+            </div>
+            <input id="suggestions-search" type="search" placeholder="Filter suggestions..." aria-label="Filter suggestions" />
+          </div>
+        </div>
+        <div id="suggestions-list" class="suggestions-list"></div>
+      </article>
+    </section>
+
+    <!-- TAB 5: RAW JSON -->
+    <section id="tab-raw" class="tab-panel" hidden>
+      <article class="surface-panel">
+        <div class="surface-header">
+          <h2>JSON Output Inspector</h2>
+          <div class="toolbar">
+            <div class="segmented" id="json-bundle-switch">
+              <button type="button" class="seg-btn is-active" data-bundle="insights">Insights</button>
+              <button type="button" class="seg-btn" data-bundle="suggestions">Suggestions</button>
+              <button type="button" class="seg-btn" data-bundle="codemap">Code Map</button>
+            </div>
+            <input id="json-search" type="search" placeholder="Search keys or values..." aria-label="Search JSON" />
+            <button type="button" id="json-toggle-raw" class="btn-secondary" aria-pressed="false">Raw Text</button>
+            <button type="button" id="json-copy" class="btn-secondary">Copy</button>
+          </div>
+        </div>
+        <div id="json-tree" class="json-viewer"></div>
+        <pre id="json-raw" class="output" hidden></pre>
+      </article>
     </section>
   </main>
 
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="config.js"></script>
   <script src="js/pages.js"></script>
-  </body>
+</body>
 </html>
