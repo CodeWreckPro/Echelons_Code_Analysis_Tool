@@ -74,22 +74,30 @@ export async function runFullRepositoryAnalysis(
   });
 
   // Merge Stage 2 AI refactor guides into the SuggestionsBundle file_scope so UI displays both deterministic + AI advice
-  const aiSuggestions: ActionableSuggestion[] = ai.refactor_guides.map((g, idx) => ({
-    id: `ai-refactor-${idx + 1}-${path.basename(g.file_path)}`,
-    title: `${g.recommended_pattern} in ${path.basename(g.file_path)}`,
-    description: g.code_smells.join('; ') || g.expected_impact,
-    priority: g.severity === 'high' || g.severity === 'critical' ? 'high' : g.severity === 'low' ? 'low' : 'medium',
-    confidence_score: 0.88,
-    estimated_roi: g.severity === 'high' || g.severity === 'critical' ? 88 : 74,
-    estimated_effort: g.estimated_effort || 'medium',
-    scope: 'file',
-    categories: ['ai-refactor', ...g.code_smells.slice(0, 2)],
-    locations: [{ file_path: g.file_path }],
-    actions: g.concrete_steps,
-    rationale: [g.expected_impact],
-    horizon: '1w',
-    metadata: { source: 'gemini', model: ai.models_used.refactorAndArchitecture },
-  }));
+  const aiSuggestions: ActionableSuggestion[] = (ai.refactor_guides || []).map((g, idx) => {
+    const filePath = g.file_path || 'unknown';
+    const baseName = path.basename(filePath);
+    const smells = Array.isArray(g.code_smells) ? g.code_smells : [];
+    const steps = Array.isArray(g.concrete_steps) ? g.concrete_steps : [];
+    const pattern = g.recommended_pattern || 'Modular Refactoring';
+    const impact = g.expected_impact || 'Improves maintainability and clarity';
+    return {
+      id: `ai-refactor-${idx + 1}-${baseName}`,
+      title: `${pattern} in ${baseName}`,
+      description: smells.join('; ') || impact,
+      priority: g.severity === 'high' || g.severity === 'critical' ? 'high' : g.severity === 'low' ? 'low' : 'medium',
+      confidence_score: 0.88,
+      estimated_roi: g.severity === 'high' || g.severity === 'critical' ? 88 : 74,
+      estimated_effort: g.estimated_effort || 'medium',
+      scope: 'file',
+      categories: ['ai-refactor', ...smells.slice(0, 2)],
+      locations: [{ file_path: filePath }],
+      actions: steps,
+      rationale: [impact],
+      horizon: '1w',
+      metadata: { source: 'gemini', model: ai.models_used.refactorAndArchitecture },
+    };
+  });
 
   const suggestions: SuggestionsBundle = {
     ...baseSuggestions,
