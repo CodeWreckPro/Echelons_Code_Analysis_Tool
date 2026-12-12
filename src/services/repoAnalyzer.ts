@@ -1,0 +1,133 @@
+import path from 'node:path';
+import { loadAiConfig } from '../config/aiConfig.js';
+import type {
+  ActionableSuggestion,
+  CodeMapAndEvolutionBundle,
+  SuggestionsBundle,
+  UnifiedInsightsBundle,
+} from '../types.js';
+import { codeMapService } from './codeMapService.js';
+import { GeminiInsightsService, geminiInsightsService } from './geminiInsightsService.js';
+import { gitAnalysisService } from './gitAnalysisService.js';
+import { insightsService } from './insightsService.js';
+import { suggestionsService } from './suggestionsService.js';
+
+export interface FullAnalysisResult {
+  insights: UnifiedInsightsBundle;
+  suggestions: SuggestionsBundle;
+  codemapBundle: CodeMapAndEvolutionBundle;
+}
+
+export async function runFullRepositoryAnalysis(
+  repoPath: string,
+  meta?: { owner?: string; name?: string; url?: string }
+): Promise<FullAnalysisResult> {
+  const aiConfig = loadAiConfig();
+  const resolved = gitAnalysisService.resolveRepoPath(repoPath);
+  const repoName = meta?.name || path.basename(resolved) || 'workspace';
+  const owner = meta?.owner || 'local';
+  const url = meta?.url || '';
+
+  const [headSha, { files, commits }, dashboard, codemap, baseSuggestions] = await Promise.all([
+    gitAnalysisService.getHeadSha(resolved),
+    gitAnalysisService.analyzeFilesWithHistory(resolved),
+    insightsService.generateDashboardInsights(resolved),
+    codeMapService.generateMap(resolved),
+    suggestionsService.generateSuggestions(resolved),
+  ]);
+
+  const busFactor = gitAnalysisService.computeBusFactor(commits);
+  const temporalCoupling = gitAnalysisService.computeTemporalCoupling(commits);
+  const testCoEvolution = gitAnalysisService.computeTestCoEvolution(files, commits);
+  const dangerZone = gitAnalysisService.computeDangerZone(files);
+  const evolutionTimeline = gitAnalysisService.buildEvolutionTimeline(commits);
+
+  const { hotspotFiles, commitsDigest, entryPoints } = GeminiInsightsService.compressFilesForDossier(
+    files,
+    commits,
+    aiConfig.budgets.maxHotspotFiles,
+    aiConfig.budgets.maxLinesPerHotspotFile,
+    aiConfig.budgets.maxCommitsInDigest
+  );
+
+  const notableCommits = [...commits]
+    .sort((a, b) => b.insertions + b.deletions - (a.insertions + a.deletions))
+    .slice(0, aiConfig.budgets.maxCommitDiffs);
+
+  const commitDiffs = await Promise.all(
+    notableCommits.map(async (c) => ({
+      sha: c.hash.slice(0, 8),
+      message: c.message.slice(0, 120),
+      diff: await gitAnalysisService.getCommitDiffSnippet(resolved, c.hash, 45),
+    }))
+  );
+
+  const ai = await geminiInsightsService.generateInsights({
+    repoName: `${owner}/${repoName}`,
+    metrics: dashboard.codebase_metrics,
+    subsystemHealth: dashboard.subsystem_health,
+    temporalCoupling,
+    commitsDigest,
+    commitDiffs,
+    hotspotFiles,
+    entryPoints,
+  });
+
+  // Merge Stage 2 AI refactor guides into the SuggestionsBundle file_scope so UI displays both deterministic + AI advice
+  const aiSuggestions: ActionableSuggestion[] = ai.refactor_guides.map((g, idx) => ({
+    id: `ai-refactor-${idx + 1}-${path.basename(g.file_path)}`,
+    title: `${g.recommended_pattern} in ${path.basename(g.file_path)}`,
+    description: g.code_smells.join('; ') || g.expected_impact,
+    priority: g.severity === 'high' || g.severity === 'critical' ? 'high' : g.severity === 'low' ? 'low' : 'medium',
+    confidence_score: 0.88,
+    estimated_roi: g.severity === 'high' || g.severity === 'critical' ? 88 : 74,
+    estimated_effort: g.estimated_effort || 'medium',
+    scope: 'file',
+    categories: ['ai-refactor', ...g.code_smells.slice(0, 2)],
+    locations: [{ file_path: g.file_path }],
+    actions: g.concrete_steps,
+    rationale: [g.expected_impact],
+    horizon: '1w',
+    metadata: { source: 'gemini', model: ai.models_used.refactorAndArchitecture },
+  }));
+
+  const suggestions: SuggestionsBundle = {
+    ...baseSuggestions,
+    file_scope: [...aiSuggestions, ...baseSuggestions.file_scope].slice(0, 18),
+  };
+
+  const insights: UnifiedInsightsBundle = {
+    repo: {
+      owner,
+      name: repoName,
+      url,
+      head_sha: headSha,
+      analyzed_at: new Date().toISOString(),
+    },
+    dashboard,
+    subsystem_health: dashboard.subsystem_health,
+    refactor_alerts: dashboard.refactor_alerts,
+    metrics: dashboard.codebase_metrics,
+    predictions: {
+      resource: dashboard.resource_predictions,
+      maintenance: dashboard.maintenance_predictions,
+      complexity: dashboard.complexity_predictions,
+    },
+    risk_areas: dashboard.risk_areas,
+    bus_factor: busFactor,
+    temporal_coupling: temporalCoupling,
+    test_coevolution: testCoEvolution,
+    danger_zone: dangerZone,
+    ai,
+  };
+
+  const codemapBundle: CodeMapAndEvolutionBundle = {
+    generated_at: new Date().toISOString(),
+    codemap,
+    evolution_timeline: evolutionTimeline,
+    evolution_phases: ai.evolution_phases,
+    commit_stories: ai.commit_stories,
+  };
+
+  return { insights, suggestions, codemapBundle };
+}
