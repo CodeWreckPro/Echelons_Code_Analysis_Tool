@@ -1,0 +1,1158 @@
+{
+  "repo": {
+    "owner": "Netflix",
+    "name": "maestro",
+    "url": "https://github.com/Netflix/maestro.git",
+    "head_sha": "4af9a659b4cbf3012025b4b7d57a4238db43a7b3",
+    "analyzed_at": "2026-12-12T11:47:00.901Z"
+  },
+  "dashboard": {
+    "subsystem_health": [
+      {
+        "name": "maestro-engine",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 84,
+        "issues": []
+      },
+      {
+        "name": "maestro-kubernetes",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 87.6,
+        "issues": []
+      },
+      {
+        "name": "maestro-database",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.2,
+        "issues": []
+      },
+      {
+        "name": "maestro-http",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.2,
+        "issues": []
+      },
+      {
+        "name": "maestro-extensions",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.3,
+        "issues": []
+      },
+      {
+        "name": "maestro-server",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.4,
+        "issues": []
+      },
+      {
+        "name": "maestro-queue",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.7,
+        "issues": []
+      },
+      {
+        "name": "maestro-timetrigger",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 88.9,
+        "issues": []
+      },
+      {
+        "name": "maestro-flow",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 89.1,
+        "issues": []
+      },
+      {
+        "name": "maestro-common",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 89.8,
+        "issues": []
+      },
+      {
+        "name": "maestro-aws",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 89.9,
+        "issues": []
+      },
+      {
+        "name": "maestro-signal",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 90,
+        "issues": []
+      },
+      {
+        "name": "maestro-dsl",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 91,
+        "issues": []
+      },
+      {
+        "name": "netflix-sel",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-12T11:46:41.255Z",
+        "score": 91.1,
+        "issues": []
+      }
+    ],
+    "refactor_alerts": [
+      {
+        "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java",
+        "reason": "High complexity (max CC 38); Large module size (383 lines); Frequent churn (17 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "Constants.java: High complexity (max CC 38); Large module size (383 lines); Frequent churn (17 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Defaults.java",
+        "reason": "High complexity (max CC 40); Frequent churn (5 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "medium",
+        "message": "Defaults.java: High complexity (max CC 40); Frequent churn (5 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/events/MaestroEvent.java",
+        "reason": "High complexity (max CC 24)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "low",
+        "message": "MaestroEvent.java: High complexity (max CC 24)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/parameter/ParamType.java",
+        "reason": "High complexity (max CC 24)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "low",
+        "message": "ParamType.java: High complexity (max CC 24)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+        "reason": "High complexity (max CC 22); Large module size (1145 lines); Frequent churn (13 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "MaestroRunStrategyDao.java: High complexity (max CC 22); Large module size (1145 lines); Frequent churn (13 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepBreakpointDao.java",
+        "reason": "High complexity (max CC 20); Large module size (986 lines); Frequent churn (7 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "MaestroStepBreakpointDao.java: High complexity (max CC 20); Large module size (986 lines); Frequent churn (7 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      }
+    ],
+    "codebase_metrics": {
+      "total_files": 951,
+      "total_commits": 186,
+      "average_complexity": 2.45,
+      "technical_debt_ratio": 0.091,
+      "code_quality_score": 91.5,
+      "maintainability_index": 91.5,
+      "test_coverage": 86.1,
+      "complexity_score": 2.45,
+      "total_loc": 140881,
+      "last_analyzed": "2026-12-12T11:46:41.427Z"
+    },
+    "resource_predictions": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 40,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 14,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 20,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "risk_areas": [
+      {
+        "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowDao.java",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDao.java",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/tasks/MaestroTask.java",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroWorkflowDaoTest.java",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      }
+    ],
+    "maintenance_predictions": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 10,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 36,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 77,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity_predictions": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.5,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ],
+    "generated_at": "2026-12-12T11:46:41.442Z",
+    "metrics": {
+      "maintainability_index": 91.5,
+      "test_coverage": 86.1,
+      "complexity_score": 2.45
+    },
+    "alerts": [
+      {
+        "severity": "high",
+        "message": "Constants.java: High complexity (max CC 38); Large module size (383 lines); Frequent churn (17 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "Defaults.java: High complexity (max CC 40); Frequent churn (5 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "MaestroEvent.java: High complexity (max CC 24)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "ParamType.java: High complexity (max CC 24)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "MaestroRunStrategyDao.java: High complexity (max CC 22); Large module size (1145 lines); Frequent churn (13 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "MaestroStepBreakpointDao.java: High complexity (max CC 20); Large module size (986 lines); Frequent churn (7 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      }
+    ],
+    "predictions": {
+      "complexity_trend": {
+        "trend": "decreasing",
+        "rate": 0.13
+      },
+      "maintenance_needs": {
+        "priority": "High",
+        "recommended_timeline": "30 days"
+      }
+    }
+  },
+  "subsystem_health": [
+    {
+      "name": "maestro-engine",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 84,
+      "issues": []
+    },
+    {
+      "name": "maestro-kubernetes",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 87.6,
+      "issues": []
+    },
+    {
+      "name": "maestro-database",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.2,
+      "issues": []
+    },
+    {
+      "name": "maestro-http",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.2,
+      "issues": []
+    },
+    {
+      "name": "maestro-extensions",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.3,
+      "issues": []
+    },
+    {
+      "name": "maestro-server",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.4,
+      "issues": []
+    },
+    {
+      "name": "maestro-queue",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.7,
+      "issues": []
+    },
+    {
+      "name": "maestro-timetrigger",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 88.9,
+      "issues": []
+    },
+    {
+      "name": "maestro-flow",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 89.1,
+      "issues": []
+    },
+    {
+      "name": "maestro-common",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 89.8,
+      "issues": []
+    },
+    {
+      "name": "maestro-aws",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 89.9,
+      "issues": []
+    },
+    {
+      "name": "maestro-signal",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 90,
+      "issues": []
+    },
+    {
+      "name": "maestro-dsl",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 91,
+      "issues": []
+    },
+    {
+      "name": "netflix-sel",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-12T11:46:41.255Z",
+      "score": 91.1,
+      "issues": []
+    }
+  ],
+  "refactor_alerts": [
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java",
+      "reason": "High complexity (max CC 38); Large module size (383 lines); Frequent churn (17 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "Constants.java: High complexity (max CC 38); Large module size (383 lines); Frequent churn (17 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Defaults.java",
+      "reason": "High complexity (max CC 40); Frequent churn (5 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "medium",
+      "message": "Defaults.java: High complexity (max CC 40); Frequent churn (5 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/events/MaestroEvent.java",
+      "reason": "High complexity (max CC 24)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "low",
+      "message": "MaestroEvent.java: High complexity (max CC 24)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/parameter/ParamType.java",
+      "reason": "High complexity (max CC 24)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "low",
+      "message": "ParamType.java: High complexity (max CC 24)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+      "reason": "High complexity (max CC 22); Large module size (1145 lines); Frequent churn (13 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "MaestroRunStrategyDao.java: High complexity (max CC 22); Large module size (1145 lines); Frequent churn (13 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepBreakpointDao.java",
+      "reason": "High complexity (max CC 20); Large module size (986 lines); Frequent churn (7 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "MaestroStepBreakpointDao.java: High complexity (max CC 20); Large module size (986 lines); Frequent churn (7 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    }
+  ],
+  "metrics": {
+    "total_files": 951,
+    "total_commits": 186,
+    "average_complexity": 2.45,
+    "technical_debt_ratio": 0.091,
+    "code_quality_score": 91.5,
+    "maintainability_index": 91.5,
+    "test_coverage": 86.1,
+    "complexity_score": 2.45,
+    "total_loc": 140881,
+    "last_analyzed": "2026-12-12T11:46:41.427Z"
+  },
+  "predictions": {
+    "resource": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 40,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 14,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 20,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "maintenance": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 10,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 36,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 77,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.5,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ]
+  },
+  "risk_areas": [
+    {
+      "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowDao.java",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDao.java",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "maestro-engine/src/main/java/com/netflix/maestro/engine/tasks/MaestroTask.java",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroWorkflowDaoTest.java",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    }
+  ],
+  "bus_factor": [
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/instance/StepSelector.java",
+      "primary_author": "Akash Dwivedi <akash.exe@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/validations/StepSelectionConstraint.java",
+      "primary_author": "Akash Dwivedi <akash.exe@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-common/src/test/java/com/netflix/maestro/models/instance/StepSelectionTest.java",
+      "primary_author": "Akash Dwivedi <akash.exe@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-common/src/test/java/com/netflix/maestro/validations/StepSelectionConstraintTest.java",
+      "primary_author": "Akash Dwivedi <akash.exe@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/instance/StepSelection.java",
+      "primary_author": "Akash Dwivedi <akash.exe@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-common/src/test/java/com/netflix/maestro/models/artifact/RetryArtifactTest.java",
+      "primary_author": "Akash Dwivedi <akash.dwivedi@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroOutputDataDaoTest.java",
+      "primary_author": "Akash Dwivedi <akash.dwivedi@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-server/src/test/resources/samples/sample-kubernetes-nonretryable-wf.json",
+      "primary_author": "Akash Dwivedi <akash.dwivedi@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-kubernetes/src/main/java/com/netflix/maestro/engine/notebook/DefaultAlertingNotebookParamsContributor.java",
+      "primary_author": "Derek Miller <derek.miller@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-kubernetes/src/main/java/com/netflix/maestro/engine/notebook/NotebookParamsContributor.java",
+      "primary_author": "Derek Miller <derek.miller@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-server/src/main/java/com/netflix/maestro/server/properties/ParamEvaluatorProperties.java",
+      "primary_author": "Akash Dwivedi <akash.dwivedi@airbnb.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-http/README.md",
+      "primary_author": "jun-he <jun-he@users.noreply.github.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-http/src/main/java/com/netflix/maestro/engine/http/JdkHttpRuntimeExecutor.java",
+      "primary_author": "jun-he <jun-he@users.noreply.github.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-http/src/main/java/com/netflix/maestro/engine/properties/HttpStepProperties.java",
+      "primary_author": "jun-he <jun-he@users.noreply.github.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "maestro-http/src/test/java/com/netflix/maestro/engine/http/JdkHttpRuntimeExecutorTest.java",
+      "primary_author": "jun-he <jun-he@users.noreply.github.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    }
+  ],
+  "temporal_coupling": [
+    {
+      "file_a": "maestro-common/gradle.lockfile",
+      "file_b": "maestro-engine/gradle.lockfile",
+      "co_change_count": 11,
+      "confidence": 0.92
+    },
+    {
+      "file_a": "maestro-engine/gradle.lockfile",
+      "file_b": "maestro-server/gradle.lockfile",
+      "co_change_count": 11,
+      "confidence": 0.92
+    },
+    {
+      "file_a": "maestro-common/gradle.lockfile",
+      "file_b": "maestro-server/gradle.lockfile",
+      "co_change_count": 11,
+      "confidence": 0.85
+    },
+    {
+      "file_a": "maestro-aws/gradle.lockfile",
+      "file_b": "maestro-server/gradle.lockfile",
+      "co_change_count": 10,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-aws/gradle.lockfile",
+      "file_b": "maestro-signal/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-aws/gradle.lockfile",
+      "file_b": "maestro-timetrigger/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-engine/gradle.lockfile",
+      "file_b": "maestro-signal/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-engine/gradle.lockfile",
+      "file_b": "maestro-timetrigger/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-server/gradle.lockfile",
+      "file_b": "maestro-signal/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-server/gradle.lockfile",
+      "file_b": "maestro-timetrigger/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-signal/gradle.lockfile",
+      "file_b": "maestro-timetrigger/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 1
+    },
+    {
+      "file_a": "maestro-aws/gradle.lockfile",
+      "file_b": "maestro-common/gradle.lockfile",
+      "co_change_count": 9,
+      "confidence": 0.9
+    }
+  ],
+  "test_coevolution": {
+    "test_file_count": 338,
+    "source_file_count": 613,
+    "test_to_code_ratio": 0.55,
+    "commits_with_tests_pct": 70
+  },
+  "danger_zone": [
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowDao.java",
+      "churn": 11,
+      "complexity": 18,
+      "lines": 1598,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDao.java",
+      "churn": 14,
+      "complexity": 19,
+      "lines": 1332,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/tasks/MaestroTask.java",
+      "churn": 31,
+      "complexity": 18,
+      "lines": 1300,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroWorkflowDaoTest.java",
+      "churn": 11,
+      "complexity": 10,
+      "lines": 1354,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/tasks/MaestroTaskTest.java",
+      "churn": 17,
+      "complexity": 6,
+      "lines": 1170,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "netflix-sel/src/main/java/com/netflix/sel/ast/SelParser.java",
+      "churn": 2,
+      "complexity": 17,
+      "lines": 3776,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+      "churn": 13,
+      "complexity": 22,
+      "lines": 1145,
+      "hotspot_score": 0.986
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepInstanceDao.java",
+      "churn": 11,
+      "complexity": 18,
+      "lines": 1313,
+      "hotspot_score": 0.98
+    },
+    {
+      "file_path": "netflix-sel/src/main/java/com/netflix/sel/ast/SelParserTokenManager.java",
+      "churn": 1,
+      "complexity": 22,
+      "lines": 1661,
+      "hotspot_score": 0.963
+    },
+    {
+      "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java",
+      "churn": 17,
+      "complexity": 38,
+      "lines": 383,
+      "hotspot_score": 0.882
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroStepBreakpointDaoTest.java",
+      "churn": 3,
+      "complexity": 4,
+      "lines": 1554,
+      "hotspot_score": 0.871
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroStepInstanceActionDaoTest.java",
+      "churn": 13,
+      "complexity": 5,
+      "lines": 1059,
+      "hotspot_score": 0.861
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDaoTest.java",
+      "churn": 10,
+      "complexity": 6,
+      "lines": 1174,
+      "hotspot_score": 0.849
+    },
+    {
+      "file_path": "maestro-engine/src/test/java/com/netflix/maestro/engine/params/ParamsMergeHelperTest.java",
+      "churn": 6,
+      "complexity": 13,
+      "lines": 1311,
+      "hotspot_score": 0.831
+    },
+    {
+      "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/steps/ForeachStepRuntime.java",
+      "churn": 9,
+      "complexity": 19,
+      "lines": 1022,
+      "hotspot_score": 0.795
+    }
+  ],
+  "ai": {
+    "status": "completed",
+    "provider": "gemini",
+    "models_used": {
+      "storytellingAndSummary": "gemini-3.5-flash-lite",
+      "refactorAndArchitecture": "gemini-4-hydrogen"
+    },
+    "executive_summary": "Netflix Maestro is a robust, modular workflow orchestration engine built primarily in Java with comprehensive subsystem isolation spanning core execution, database integrations, Kubernetes runtime wrappers, and AWS utilities. The repository maintains exceptionally high code quality and test coverage (86.1% coverage with a 91.5 maintainability index), characterized by low technical debt and clean separation of concerns. Recent architectural enhancements introduce advanced runtime abstractions like template steps, pluggable alerting, and distributed queue improvements with robust data persistence.",
+    "evolution_phases": [
+      {
+        "phase": "Foundational Setup",
+        "timeframe": "Early 2024",
+        "summary": "Established the core modules including common data models, custom expression languages (SEL), and initial persistence strategies.",
+        "key_areas": [
+          "maestro-common",
+          "netflix-sel",
+          "cockroachdb-persistence"
+        ]
+      },
+      {
+        "phase": "Engine Migration & Distributed Queues",
+        "timeframe": "Late 2024 to Mid 2025",
+        "summary": "Transitioned to the new flow-based engine, implemented distributed job queue support, and integrated robust signal handling.",
+        "key_areas": [
+          "maestro-engine",
+          "maestro-flow",
+          "maestro-queue"
+        ]
+      },
+      {
+        "phase": "Advanced Runtimes & Extensions",
+        "timeframe": "Late 2025 to 2026",
+        "summary": "Expanded capabilities with HTTP step runtimes, Kubernetes enhancements, template steps, and foreach flattened views.",
+        "key_areas": [
+          "maestro-kubernetes",
+          "maestro-extensions",
+          "maestro-http",
+          "maestro-aws"
+        ]
+      }
+    ],
+    "commit_stories": [
+      {
+        "sha": "b4cb5ebb",
+        "title": "Add the common data model module to Maestro",
+        "purpose": "Establish core data models, exceptions, and API abstractions for the Maestro platform.",
+        "impact": "Set the foundational schema and error taxonomy for all subsequent modules.",
+        "affected_components": [
+          "maestro-common"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "4a0691a6",
+        "title": "Implement maestro signal related features",
+        "purpose": "Add native signal-based workflow triggering and listener integration with AWS SQS.",
+        "impact": "Enabled event-driven workflow execution patterns.",
+        "affected_components": [
+          "maestro-aws",
+          "maestro-common",
+          "maestro-engine"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "bbab92e9",
+        "title": "Implement the maestro distributed job queue support",
+        "purpose": "Replace external dependencies with a database and in-memory distributed job queue.",
+        "impact": "Improved reliability and execution speed while simplifying operational overhead.",
+        "affected_components": [
+          "maestro-queue",
+          "maestro-engine",
+          "maestro-database"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "sha": "e9fee913",
+        "title": "Add foreach flattened view support via maestro-extensions module",
+        "purpose": "Introduce specialized views and data handling for flattened loop iterations.",
+        "impact": "Provided advanced introspection into complex nested iteration loops.",
+        "affected_components": [
+          "maestro-extensions",
+          "maestro-aws",
+          "maestro-database"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "6bd3caa3",
+        "title": "Template step: preparers, promised params and step inputs at positions",
+        "purpose": "Add template step expanders, input position mappings, and promised output parameters.",
+        "impact": "Enabled dynamic workflow generation and reusable job templates.",
+        "affected_components": [
+          "maestro-common",
+          "maestro-engine"
+        ],
+        "risk_level": "medium"
+      }
+    ],
+    "onboarding_guide": [
+      {
+        "step": 1,
+        "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/autoconfigure/AwsConfiguration.java",
+        "role": "Configuration Entry Point",
+        "reason": "Shows how AWS integrations, messaging queues, and client beans are bootstrapped."
+      },
+      {
+        "step": 2,
+        "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/concurrency/RedisInstanceStepConcurrencyHandler.java",
+        "role": "Concurrency Control",
+        "reason": "Demonstrates step-level concurrency handling and resource locking mechanisms."
+      },
+      {
+        "step": 3,
+        "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/listeners/SqsSignalInstanceListener.java",
+        "role": "Event Listener",
+        "reason": "Illustrates how external SQS events interface with internal workflow execution states."
+      },
+      {
+        "step": 4,
+        "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/producer/SqsSignalQueueProducer.java",
+        "role": "Queue Producer",
+        "reason": "Details how messages and signals are published outward to AWS infrastructure."
+      },
+      {
+        "step": 5,
+        "file_path": "maestro-aws/src/test/java/com/netflix/maestro/engine/concurrency/RedisInstanceStepConcurrencyHandlerTest.java",
+        "role": "Test Reference",
+        "reason": "Provides concrete testing patterns for concurrency and redis integration logic."
+      }
+    ],
+    "refactor_guides": [
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/tasks/MaestroTask.java",
+        "severity": "high",
+        "code_smells": [
+          "Constructor Injection Bloat with 15 constructor parameters spanning persistence, tracing, metrics, params, signals, and concurrency",
+          "God Class mixing FlowTask lifecycle orchestration with step runtime state initialization, restart DAG inspection, and concurrency registration",
+          "High change churn (31) indicating frequent modifications across unrelated execution concerns"
+        ],
+        "recommended_pattern": "Facade and Parameter Object (ExecutionContext / StepExecutionCollaborators)",
+        "concrete_steps": [
+          "Group cross-cutting observability and configuration dependencies (MaestroMetrics, MaestroTracingManager, StepTimeoutProperties, StepRuntimeCallbackDelayPolicy) into a StepTaskObservabilityContext parameter object.",
+          "Extract step initialization and retry state setup (createStepRuntimeSummary and initializeStepRetry) into a dedicated StepRuntimeSummaryFactory class.",
+          "Delegate restart dummy root node detection via DagHelper.getNotCreatedRootNodesInRestartRuntimeDag and InstanceStepConcurrencyHandler.registerStep into a StepLifecycleCoordinator.",
+          "Inject the cohesive StepLifecycleCoordinator and StepTaskObservabilityContext into MaestroTask so start and execute focus solely on FlowTask protocol bridging."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Reduces constructor arity from 15 to 4-5 collaborators, isolates FlowTask proxy logic from step state initialization, and lowers churn in MaestroTask."
+      },
+      {
+        "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java",
+        "severity": "high",
+        "code_smells": [
+          "Kitchen-Sink Constants class with high complexity (38) and churn (17) mixing limits, SQL/JSON field names, inline workflow prefixes, and domain enums",
+          "Mixed abstraction levels placing WorkflowVersion enum with static parsing logic inside a private-constructor constants holder",
+          "Cross-module coupling where maestro-common changes ripple into maestro-engine, maestro-server, maestro-aws, maestro-signal, and maestro-timetrigger"
+        ],
+        "recommended_pattern": "Domain-Cohesive Constant Classes and Top-Level Enum Extraction",
+        "concrete_steps": [
+          "Promote Constants.WorkflowVersion to a top-level enum com.netflix.maestro.models.definition.WorkflowVersion in its own file.",
+          "Extract batching and system limits (START_BATCH_LIMIT, DEQUEUE_SIZE_LIMIT, TERMINATE_BATCH_LIMIT, UNBLOCK_BATCH_SIZE, BATCH_DELETION_LIMIT, ITERATION_LIMIT) into a SystemLimits or EngineLimits class.",
+          "Move template-specific parameter and step keys (TEMPLATE_EXPANSION_PARAM, TEMPLATE_STEP_INPUTS_PARAM, TEMPLATE_IDENTITY_PARAM, TEMPLATE_OUTPUTS_STEP_ID) into template model constants.",
+          "Keep only shared cross-module identifiers (MAESTRO_PREFIX, MAESTRO_SUFFIX, LATEST_INSTANCE_RUN) in Constants or deprecate aliased references gradually."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Eliminates unrelated edits to a single shared class in maestro-common and improves discoverability of limits versus workflow template keys."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java",
+        "severity": "high",
+        "code_smells": [
+          "Mixed Responsibility combining SQL persistence, run strategy rule evaluation, and MaestroQueueSystem job event publishing",
+          "Expensive in-memory deep copying via objectMapper.convertValue(instance, WorkflowInstance.class) inside retryable transaction loops",
+          "Duplicated string-formatted SQL templates (RUN_STRATEGY_QUERY_TEMPLATE) and suppressed static analysis warnings (OBL_UNSATISFIED_OBLIGATION, MultipleStringLiterals)"
+        ],
+        "recommended_pattern": "Strategy Pattern for Run Strategies with Transactional Outbox Separation",
+        "concrete_steps": [
+          "Extract run strategy evaluation rules (FIRST_ONLY, LAST_ONLY, SERIAL_LATEST_ONLY, sequential, parallel) out of MaestroRunStrategyDao into dedicated RunStrategyHandler implementations.",
+          "Move StartWorkflowJobEvent and TerminateThenRunJobEvent emission into a transactional outbox or service layer coordinator rather than coupling the DAO directly to MaestroQueueSystem.",
+          "Replace objectMapper.convertValue deep cloning in copyWorkflowInstance with a lightweight copy constructor or immutable run-field projection for transaction retries.",
+          "Consolidate repeated SQL status predicates and timeline templates into structured query builder helpers to eliminate String.format query templates."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Decouples run-strategy business rules from JDBC boilerplate, reduces Jackson serialization overhead during transaction retries, and simplifies unit testing of each strategy."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDao.java",
+        "severity": "high",
+        "code_smells": [
+          "God DAO mixing core workflow instance CRUD, batch unblocking/termination, inline FOREACH/TEMPLATE rollup queries, and MaestroQueueSystem event emission",
+          "Fragile String.format SQL query assembly (UPDATE_WORKFLOW_INSTANCE_QUERY_TEMPLATE, GET_WORKFLOW_INSTANCE_FIELDS_TEMPLATE)",
+          "High churn (14) driven by adding specialized query projections directly into one DAO class"
+        ],
+        "recommended_pattern": "CQRS Read/Write DAO Split (Repository Segregation)",
+        "concrete_steps": [
+          "Extract inline workflow and foreach rollup queries (GET_BATCH_LATEST_RUN_FOREACH_ITERATIONS_ROLLUP_QUERY, GET_RUNNING_FOREACH_ITERATION_OVERVIEW_QUERY, GET_RESTARTING_FOREACH_ITERATION_OVERVIEW_QUERY, GET_LARGEST_FOREACH_RUN_ID_QUERY) into a dedicated InlineWorkflowRollupDao.",
+          "Separate read-only query projections (GET_WORKFLOW_INSTANCE_QUERY, LATEST_RUN_WORKFLOW_INSTANCE_IDS_QUERY, GET_MIN_MAX_WORKFLOW_INSTANCE_IDS_QUERY) into a WorkflowInstanceQueryDao.",
+          "Move MaestroQueueSystem event publishing out of persistence mutations by returning domain transition records to the calling handler.",
+          "Replace String.format SQL templates with explicit named PreparedStatement constants or a typed query builder."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Splits a monolithic DAO into focused read, write, and foreach-rollup components, reducing merge conflicts and churn."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepInstanceActionDao.java",
+        "severity": "medium",
+        "code_smells": [
+          "Business Logic in DAO: restartDirect and bypassStepDependencies perform workflow/step status validation, foreach iteration checks, and failure mode checks",
+          "Blocking synchronous polling inside DAO (waitResponseWithTimeout and waitBypassStepDependenciesResponseWithTimeout using actionTimeout and checkInterval)",
+          "Tight coupling to both MaestroStepInstanceDao and MaestroQueueSystem"
+        ],
+        "recommended_pattern": "Service Layer Extraction (StepInstanceActionService)",
+        "concrete_steps": [
+          "Move validation methods (validateStepId, getStepInstanceAndValidate, isForeachStepRunningAndRestartable) from MaestroStepInstanceActionDao into a new StepInstanceActionService.",
+          "Extract blocking wait loops (waitResponseWithTimeout, waitBypassStepDependenciesResponseWithTimeout) into the service layer or an async ActionCompletionAwaiter.",
+          "Restrict MaestroStepInstanceActionDao strictly to CRUD operations on maestro_step_instance_action (saveAction, getAction, deleteAction) and remove its dependency on MaestroStepInstanceDao."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Enforces clean separation between business validation, synchronous waiting, and SQL persistence, making validation rules testable without JDBC mocks."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepInstanceDao.java",
+        "severity": "medium",
+        "code_smells": [
+          "Mutating domain entity in-place inside insertOrUpsertStepInstance by setting runtimeState, signalDependencies, signalOutputs, artifacts, and timeline to null before Jackson serialization",
+          "SQL string interpolation via String.format in GET_LATEST_ARTIFACT_QUERY_TEMPLATE",
+          "Mixed foreach parameter inspection queries (GET_EVALUATED_RESULTS_FROM_FOREACH_TEMPLATE, GET_PARAM_TYPE_FROM_FOREACH_TEMPLATE) alongside step CRUD and MaestroQueueSystem emission"
+        ],
+        "recommended_pattern": "Persistence DTO / Jackson MixIn and Query Segregation",
+        "concrete_steps": [
+          "Eliminate destructive nulling of StepInstance fields in insertOrUpsertStepInstance by introducing a StepInstanceCorePayload record or Jackson MixIn/View that excludes runtimeState, signalDependencies, signalOutputs, artifacts, and timeline during serialization.",
+          "Replace String.format interpolation in GET_LATEST_ARTIFACT_QUERY_TEMPLATE with parameterized PostgreSQL jsonb path operators (artifacts -> ?) using PreparedStatement parameters.",
+          "Move foreach-specific parameter extraction queries (GET_EVALUATED_RESULTS_FROM_FOREACH_TEMPLATE, GET_PARAM_TYPE_FROM_FOREACH_TEMPLATE) into a dedicated ForeachStepQueryDao or InlineWorkflowRollupDao."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Prevents subtle side-effect bugs caused by mutating caller-owned StepInstance objects during persistence and removes string-interpolated SQL."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowDao.java",
+        "severity": "medium",
+        "code_smells": [
+          "External I/O side effects inside a database DAO via TriggerSubscriptionClient and MaestroQueueSystem dependencies",
+          "Mixed concerns spanning workflow version storage, properties history snapshots, timeline events, soft-delete archival, and prefix search queries"
+        ],
+        "recommended_pattern": "Domain Service Orchestration with Focused DAOs",
+        "concrete_steps": [
+          "Move TriggerSubscriptionClient calls and MaestroQueueSystem event emissions out of MaestroWorkflowDao into a WorkflowManagementService that coordinates transactions and external notifications.",
+          "Extract maestro_workflow_timeline and maestro_workflow_properties queries into dedicated WorkflowTimelineDao and WorkflowPropertiesDao classes.",
+          "Isolate batch version scanning and prefix search queries (WORKFLOW_VERSION_SCAN_WITH_WORKFLOW_FILTER_QUERY, GET_WORKFLOW_PARAM_FOR_PREFIX_QUERY) into a WorkflowVersionQueryDao."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Eliminates external service client coupling from the persistence layer and shrinks MaestroWorkflowDao to focused workflow definition CRUD."
+      },
+      {
+        "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/steps/ForeachStepRuntime.java",
+        "severity": "medium",
+        "code_smells": [
+          "High fan-out dependency coupling to 7 collaborators including 3 DAOs (MaestroWorkflowInstanceDao, MaestroStepInstanceDao, MaestroStepInstanceActionDao), WorkflowActionHandler, MaestroQueueSystem, InstanceStepConcurrencyHandler, and ForeachStepRuntimeProperties",
+          "Complex restart and rollup initialization embedded inside createArtifact (handling fresh runs, restart configs, pending actions, ancestor iteration counts, and rollup aggregation)"
+        ],
+        "recommended_pattern": "Helper / Collaborator Decomposition (ForeachRestartInitializer)",
+        "concrete_steps": [
+          "Extract restart state resolution and rollup aggregation (initializeForeachArtifactRollup and the non-fresh-run branch of createArtifact) into a dedicated ForeachRestartInitializer.",
+          "Group DAO lookups needed by foreach initialization behind a ForeachStateRepository interface to decouple ForeachStepRuntime from three separate DAO classes.",
+          "Simplify start to delegate artifact creation, restart hydration, and error-to-Result mapping to cohesive collaborator methods."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Reduces complexity (19) in ForeachStepRuntime, isolates restart/rollup edge cases for targeted testing, and limits coupling to engine DAOs."
+      }
+    ]
+  }
+}

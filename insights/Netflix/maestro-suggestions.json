@@ -1,0 +1,1146 @@
+{
+  "generated_at": "2026-12-12T11:46:41.396Z",
+  "project_scope": [
+    {
+      "id": "proj-test-ci",
+      "title": "Establish test pyramid and stabilize CI",
+      "description": "Adopt unit -> integration -> e2e mix; gate PRs; add flaky test quarantine",
+      "priority": "low",
+      "confidence_score": 0.78,
+      "estimated_roi": 64.9,
+      "estimated_effort": "medium",
+      "scope": "project",
+      "categories": [
+        "testability",
+        "ci",
+        "quality"
+      ],
+      "locations": [],
+      "actions": [
+        "Add coverage thresholds (80% unit, 50% integration)",
+        "Enable PR checks: lint, tests, security scan",
+        "Introduce flaky test quarantine with retries and tagging"
+      ],
+      "rationale": [
+        "Volatility and duplication increase change risk; solid tests reduce regressions"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "duplication_ratio": 0,
+        "files_analyzed": 951
+      }
+    }
+  ],
+  "subsystem_scope": [
+    {
+      "id": "subsys-mod-maestro-aws",
+      "title": "Modularize maestro-aws boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/autoconfigure/AwsConfiguration.java"
+        },
+        {
+          "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/concurrency/RedisInstanceStepConcurrencyHandler.java"
+        },
+        {
+          "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/listeners/SqsSignalInstanceListener.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 17
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-common",
+      "title": "Modularize maestro-common boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/annotations/Nullable.java"
+        },
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/annotations/SuppressFBWarnings.java"
+        },
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/annotations/VisibleForTesting.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 374
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-database",
+      "title": "Modularize maestro-database boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-database/src/main/java/com/netflix/maestro/database/AbstractDatabaseDao.java"
+        },
+        {
+          "file_path": "maestro-database/src/main/java/com/netflix/maestro/database/DatabaseConfiguration.java"
+        },
+        {
+          "file_path": "maestro-database/src/main/java/com/netflix/maestro/database/DatabaseSourceProvider.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 8
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-dsl",
+      "title": "Modularize maestro-dsl boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-dsl/src/main/java/com/netflix/maestro/dsl/Dag.java"
+        },
+        {
+          "file_path": "maestro-dsl/src/main/java/com/netflix/maestro/dsl/DslWorkflow.java"
+        },
+        {
+          "file_path": "maestro-dsl/src/main/java/com/netflix/maestro/dsl/DslWorkflowDef.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 17
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-engine",
+      "title": "Modularize maestro-engine boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/concurrency/InstanceStepConcurrencyHandler.java"
+        },
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/concurrency/MaestroTagPermitManager.java"
+        },
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/concurrency/TagPermitManager.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 196
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-extensions",
+      "title": "Modularize maestro-extensions boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-extensions/src/main/java/com/netflix/maestro/extensions/config/MaestroExtensionsConfiguration.java"
+        },
+        {
+          "file_path": "maestro-extensions/src/main/java/com/netflix/maestro/extensions/controllers/ForeachFlattenController.java"
+        },
+        {
+          "file_path": "maestro-extensions/src/main/java/com/netflix/maestro/extensions/dao/MaestroForeachFlattenedDao.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 31
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-flow",
+      "title": "Modularize maestro-flow boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-flow/src/main/java/com/netflix/maestro/flow/Constants.java"
+        },
+        {
+          "file_path": "maestro-flow/src/main/java/com/netflix/maestro/flow/actor/Action.java"
+        },
+        {
+          "file_path": "maestro-flow/src/main/java/com/netflix/maestro/flow/actor/Actor.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 35
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-http",
+      "title": "Modularize maestro-http boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-http/src/main/java/com/netflix/maestro/engine/http/HttpRuntimeExecutor.java"
+        },
+        {
+          "file_path": "maestro-http/src/main/java/com/netflix/maestro/engine/http/JdkHttpRuntimeExecutor.java"
+        },
+        {
+          "file_path": "maestro-http/src/main/java/com/netflix/maestro/engine/http/SizeBoundedBodyHandler.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 10
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-kubernetes",
+      "title": "Modularize maestro-kubernetes boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-kubernetes/src/main/java/com/netflix/maestro/engine/kubernetes/KubernetesCommandGenerator.java"
+        },
+        {
+          "file_path": "maestro-kubernetes/src/main/java/com/netflix/maestro/engine/kubernetes/KubernetesJobResult.java"
+        },
+        {
+          "file_path": "maestro-kubernetes/src/main/java/com/netflix/maestro/engine/kubernetes/KubernetesRuntimeExecutor.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 17
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-queue",
+      "title": "Modularize maestro-queue boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-queue/src/main/java/com/netflix/maestro/queue/MaestroQueueSystem.java"
+        },
+        {
+          "file_path": "maestro-queue/src/main/java/com/netflix/maestro/queue/dao/MaestroQueueDao.java"
+        },
+        {
+          "file_path": "maestro-queue/src/main/java/com/netflix/maestro/queue/jobevents/DeleteWorkflowJobEvent.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 31
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-server",
+      "title": "Modularize maestro-server boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-server/src/main/java/com/netflix/maestro/server/MaestroApp.java"
+        },
+        {
+          "file_path": "maestro-server/src/main/java/com/netflix/maestro/server/config/DatabaseConfiguration.java"
+        },
+        {
+          "file_path": "maestro-server/src/main/java/com/netflix/maestro/server/config/MaestroEngineConfiguration.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 47
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-signal",
+      "title": "Modularize maestro-signal boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-signal/src/main/java/com/netflix/maestro/signal/dao/MaestroSignalBrokerDao.java"
+        },
+        {
+          "file_path": "maestro-signal/src/main/java/com/netflix/maestro/signal/dao/MaestroSignalInstanceDao.java"
+        },
+        {
+          "file_path": "maestro-signal/src/main/java/com/netflix/maestro/signal/dao/MaestroSignalParamDao.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 32
+      }
+    },
+    {
+      "id": "subsys-mod-maestro-timetrigger",
+      "title": "Modularize maestro-timetrigger boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-timetrigger/src/main/java/com/netflix/maestro/timetrigger/Constants.java"
+        },
+        {
+          "file_path": "maestro-timetrigger/src/main/java/com/netflix/maestro/timetrigger/messageprocessors/TimeTriggerExecutionProcessor.java"
+        },
+        {
+          "file_path": "maestro-timetrigger/src/main/java/com/netflix/maestro/timetrigger/metrics/MetricConstants.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 16
+      }
+    },
+    {
+      "id": "subsys-mod-netflix-sel",
+      "title": "Modularize netflix-sel boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "netflix-sel/src/main/java/com/netflix/sel/SelEvaluator.java"
+        },
+        {
+          "file_path": "netflix-sel/src/main/java/com/netflix/sel/ast/ASTAllocationExpression.java"
+        },
+        {
+          "file_path": "netflix-sel/src/main/java/com/netflix/sel/ast/ASTArgs.java"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 120
+      }
+    }
+  ],
+  "file_scope": [
+    {
+      "id": "ai-refactor-1-MaestroTask.java",
+      "title": "Facade and Parameter Object (ExecutionContext / StepExecutionCollaborators) in MaestroTask.java",
+      "description": "Constructor Injection Bloat with 15 constructor parameters spanning persistence, tracing, metrics, params, signals, and concurrency; God Class mixing FlowTask lifecycle orchestration with step runtime state initialization, restart DAG inspection, and concurrency registration; High change churn (31) indicating frequent modifications across unrelated execution concerns",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Constructor Injection Bloat with 15 constructor parameters spanning persistence, tracing, metrics, params, signals, and concurrency",
+        "God Class mixing FlowTask lifecycle orchestration with step runtime state initialization, restart DAG inspection, and concurrency registration"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/tasks/MaestroTask.java"
+        }
+      ],
+      "actions": [
+        "Group cross-cutting observability and configuration dependencies (MaestroMetrics, MaestroTracingManager, StepTimeoutProperties, StepRuntimeCallbackDelayPolicy) into a StepTaskObservabilityContext parameter object.",
+        "Extract step initialization and retry state setup (createStepRuntimeSummary and initializeStepRetry) into a dedicated StepRuntimeSummaryFactory class.",
+        "Delegate restart dummy root node detection via DagHelper.getNotCreatedRootNodesInRestartRuntimeDag and InstanceStepConcurrencyHandler.registerStep into a StepLifecycleCoordinator.",
+        "Inject the cohesive StepLifecycleCoordinator and StepTaskObservabilityContext into MaestroTask so start and execute focus solely on FlowTask protocol bridging."
+      ],
+      "rationale": [
+        "Reduces constructor arity from 15 to 4-5 collaborators, isolates FlowTask proxy logic from step state initialization, and lowers churn in MaestroTask."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-2-Constants.java",
+      "title": "Domain-Cohesive Constant Classes and Top-Level Enum Extraction in Constants.java",
+      "description": "Kitchen-Sink Constants class with high complexity (38) and churn (17) mixing limits, SQL/JSON field names, inline workflow prefixes, and domain enums; Mixed abstraction levels placing WorkflowVersion enum with static parsing logic inside a private-constructor constants holder; Cross-module coupling where maestro-common changes ripple into maestro-engine, maestro-server, maestro-aws, maestro-signal, and maestro-timetrigger",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Kitchen-Sink Constants class with high complexity (38) and churn (17) mixing limits, SQL/JSON field names, inline workflow prefixes, and domain enums",
+        "Mixed abstraction levels placing WorkflowVersion enum with static parsing logic inside a private-constructor constants holder"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java"
+        }
+      ],
+      "actions": [
+        "Promote Constants.WorkflowVersion to a top-level enum com.netflix.maestro.models.definition.WorkflowVersion in its own file.",
+        "Extract batching and system limits (START_BATCH_LIMIT, DEQUEUE_SIZE_LIMIT, TERMINATE_BATCH_LIMIT, UNBLOCK_BATCH_SIZE, BATCH_DELETION_LIMIT, ITERATION_LIMIT) into a SystemLimits or EngineLimits class.",
+        "Move template-specific parameter and step keys (TEMPLATE_EXPANSION_PARAM, TEMPLATE_STEP_INPUTS_PARAM, TEMPLATE_IDENTITY_PARAM, TEMPLATE_OUTPUTS_STEP_ID) into template model constants.",
+        "Keep only shared cross-module identifiers (MAESTRO_PREFIX, MAESTRO_SUFFIX, LATEST_INSTANCE_RUN) in Constants or deprecate aliased references gradually."
+      ],
+      "rationale": [
+        "Eliminates unrelated edits to a single shared class in maestro-common and improves discoverability of limits versus workflow template keys."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-3-MaestroRunStrategyDao.java",
+      "title": "Strategy Pattern for Run Strategies with Transactional Outbox Separation in MaestroRunStrategyDao.java",
+      "description": "Mixed Responsibility combining SQL persistence, run strategy rule evaluation, and MaestroQueueSystem job event publishing; Expensive in-memory deep copying via objectMapper.convertValue(instance, WorkflowInstance.class) inside retryable transaction loops; Duplicated string-formatted SQL templates (RUN_STRATEGY_QUERY_TEMPLATE) and suppressed static analysis warnings (OBL_UNSATISFIED_OBLIGATION, MultipleStringLiterals)",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Mixed Responsibility combining SQL persistence, run strategy rule evaluation, and MaestroQueueSystem job event publishing",
+        "Expensive in-memory deep copying via objectMapper.convertValue(instance, WorkflowInstance.class) inside retryable transaction loops"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroRunStrategyDao.java"
+        }
+      ],
+      "actions": [
+        "Extract run strategy evaluation rules (FIRST_ONLY, LAST_ONLY, SERIAL_LATEST_ONLY, sequential, parallel) out of MaestroRunStrategyDao into dedicated RunStrategyHandler implementations.",
+        "Move StartWorkflowJobEvent and TerminateThenRunJobEvent emission into a transactional outbox or service layer coordinator rather than coupling the DAO directly to MaestroQueueSystem.",
+        "Replace objectMapper.convertValue deep cloning in copyWorkflowInstance with a lightweight copy constructor or immutable run-field projection for transaction retries.",
+        "Consolidate repeated SQL status predicates and timeline templates into structured query builder helpers to eliminate String.format query templates."
+      ],
+      "rationale": [
+        "Decouples run-strategy business rules from JDBC boilerplate, reduces Jackson serialization overhead during transaction retries, and simplifies unit testing of each strategy."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-4-MaestroWorkflowInstanceDao.java",
+      "title": "CQRS Read/Write DAO Split (Repository Segregation) in MaestroWorkflowInstanceDao.java",
+      "description": "God DAO mixing core workflow instance CRUD, batch unblocking/termination, inline FOREACH/TEMPLATE rollup queries, and MaestroQueueSystem event emission; Fragile String.format SQL query assembly (UPDATE_WORKFLOW_INSTANCE_QUERY_TEMPLATE, GET_WORKFLOW_INSTANCE_FIELDS_TEMPLATE); High churn (14) driven by adding specialized query projections directly into one DAO class",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "God DAO mixing core workflow instance CRUD, batch unblocking/termination, inline FOREACH/TEMPLATE rollup queries, and MaestroQueueSystem event emission",
+        "Fragile String.format SQL query assembly (UPDATE_WORKFLOW_INSTANCE_QUERY_TEMPLATE, GET_WORKFLOW_INSTANCE_FIELDS_TEMPLATE)"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowInstanceDao.java"
+        }
+      ],
+      "actions": [
+        "Extract inline workflow and foreach rollup queries (GET_BATCH_LATEST_RUN_FOREACH_ITERATIONS_ROLLUP_QUERY, GET_RUNNING_FOREACH_ITERATION_OVERVIEW_QUERY, GET_RESTARTING_FOREACH_ITERATION_OVERVIEW_QUERY, GET_LARGEST_FOREACH_RUN_ID_QUERY) into a dedicated InlineWorkflowRollupDao.",
+        "Separate read-only query projections (GET_WORKFLOW_INSTANCE_QUERY, LATEST_RUN_WORKFLOW_INSTANCE_IDS_QUERY, GET_MIN_MAX_WORKFLOW_INSTANCE_IDS_QUERY) into a WorkflowInstanceQueryDao.",
+        "Move MaestroQueueSystem event publishing out of persistence mutations by returning domain transition records to the calling handler.",
+        "Replace String.format SQL templates with explicit named PreparedStatement constants or a typed query builder."
+      ],
+      "rationale": [
+        "Splits a monolithic DAO into focused read, write, and foreach-rollup components, reducing merge conflicts and churn."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-5-MaestroStepInstanceActionDao.java",
+      "title": "Service Layer Extraction (StepInstanceActionService) in MaestroStepInstanceActionDao.java",
+      "description": "Business Logic in DAO: restartDirect and bypassStepDependencies perform workflow/step status validation, foreach iteration checks, and failure mode checks; Blocking synchronous polling inside DAO (waitResponseWithTimeout and waitBypassStepDependenciesResponseWithTimeout using actionTimeout and checkInterval); Tight coupling to both MaestroStepInstanceDao and MaestroQueueSystem",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Business Logic in DAO: restartDirect and bypassStepDependencies perform workflow/step status validation, foreach iteration checks, and failure mode checks",
+        "Blocking synchronous polling inside DAO (waitResponseWithTimeout and waitBypassStepDependenciesResponseWithTimeout using actionTimeout and checkInterval)"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepInstanceActionDao.java"
+        }
+      ],
+      "actions": [
+        "Move validation methods (validateStepId, getStepInstanceAndValidate, isForeachStepRunningAndRestartable) from MaestroStepInstanceActionDao into a new StepInstanceActionService.",
+        "Extract blocking wait loops (waitResponseWithTimeout, waitBypassStepDependenciesResponseWithTimeout) into the service layer or an async ActionCompletionAwaiter.",
+        "Restrict MaestroStepInstanceActionDao strictly to CRUD operations on maestro_step_instance_action (saveAction, getAction, deleteAction) and remove its dependency on MaestroStepInstanceDao."
+      ],
+      "rationale": [
+        "Enforces clean separation between business validation, synchronous waiting, and SQL persistence, making validation rules testable without JDBC mocks."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-6-MaestroStepInstanceDao.java",
+      "title": "Persistence DTO / Jackson MixIn and Query Segregation in MaestroStepInstanceDao.java",
+      "description": "Mutating domain entity in-place inside insertOrUpsertStepInstance by setting runtimeState, signalDependencies, signalOutputs, artifacts, and timeline to null before Jackson serialization; SQL string interpolation via String.format in GET_LATEST_ARTIFACT_QUERY_TEMPLATE; Mixed foreach parameter inspection queries (GET_EVALUATED_RESULTS_FROM_FOREACH_TEMPLATE, GET_PARAM_TYPE_FROM_FOREACH_TEMPLATE) alongside step CRUD and MaestroQueueSystem emission",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Mutating domain entity in-place inside insertOrUpsertStepInstance by setting runtimeState, signalDependencies, signalOutputs, artifacts, and timeline to null before Jackson serialization",
+        "SQL string interpolation via String.format in GET_LATEST_ARTIFACT_QUERY_TEMPLATE"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroStepInstanceDao.java"
+        }
+      ],
+      "actions": [
+        "Eliminate destructive nulling of StepInstance fields in insertOrUpsertStepInstance by introducing a StepInstanceCorePayload record or Jackson MixIn/View that excludes runtimeState, signalDependencies, signalOutputs, artifacts, and timeline during serialization.",
+        "Replace String.format interpolation in GET_LATEST_ARTIFACT_QUERY_TEMPLATE with parameterized PostgreSQL jsonb path operators (artifacts -> ?) using PreparedStatement parameters.",
+        "Move foreach-specific parameter extraction queries (GET_EVALUATED_RESULTS_FROM_FOREACH_TEMPLATE, GET_PARAM_TYPE_FROM_FOREACH_TEMPLATE) into a dedicated ForeachStepQueryDao or InlineWorkflowRollupDao."
+      ],
+      "rationale": [
+        "Prevents subtle side-effect bugs caused by mutating caller-owned StepInstance objects during persistence and removes string-interpolated SQL."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-7-MaestroWorkflowDao.java",
+      "title": "Domain Service Orchestration with Focused DAOs in MaestroWorkflowDao.java",
+      "description": "External I/O side effects inside a database DAO via TriggerSubscriptionClient and MaestroQueueSystem dependencies; Mixed concerns spanning workflow version storage, properties history snapshots, timeline events, soft-delete archival, and prefix search queries",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "External I/O side effects inside a database DAO via TriggerSubscriptionClient and MaestroQueueSystem dependencies",
+        "Mixed concerns spanning workflow version storage, properties history snapshots, timeline events, soft-delete archival, and prefix search queries"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/dao/MaestroWorkflowDao.java"
+        }
+      ],
+      "actions": [
+        "Move TriggerSubscriptionClient calls and MaestroQueueSystem event emissions out of MaestroWorkflowDao into a WorkflowManagementService that coordinates transactions and external notifications.",
+        "Extract maestro_workflow_timeline and maestro_workflow_properties queries into dedicated WorkflowTimelineDao and WorkflowPropertiesDao classes.",
+        "Isolate batch version scanning and prefix search queries (WORKFLOW_VERSION_SCAN_WITH_WORKFLOW_FILTER_QUERY, GET_WORKFLOW_PARAM_FOR_PREFIX_QUERY) into a WorkflowVersionQueryDao."
+      ],
+      "rationale": [
+        "Eliminates external service client coupling from the persistence layer and shrinks MaestroWorkflowDao to focused workflow definition CRUD."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-8-ForeachStepRuntime.java",
+      "title": "Helper / Collaborator Decomposition (ForeachRestartInitializer) in ForeachStepRuntime.java",
+      "description": "High fan-out dependency coupling to 7 collaborators including 3 DAOs (MaestroWorkflowInstanceDao, MaestroStepInstanceDao, MaestroStepInstanceActionDao), WorkflowActionHandler, MaestroQueueSystem, InstanceStepConcurrencyHandler, and ForeachStepRuntimeProperties; Complex restart and rollup initialization embedded inside createArtifact (handling fresh runs, restart configs, pending actions, ancestor iteration counts, and rollup aggregation)",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "High fan-out dependency coupling to 7 collaborators including 3 DAOs (MaestroWorkflowInstanceDao, MaestroStepInstanceDao, MaestroStepInstanceActionDao), WorkflowActionHandler, MaestroQueueSystem, InstanceStepConcurrencyHandler, and ForeachStepRuntimeProperties",
+        "Complex restart and rollup initialization embedded inside createArtifact (handling fresh runs, restart configs, pending actions, ancestor iteration counts, and rollup aggregation)"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-engine/src/main/java/com/netflix/maestro/engine/steps/ForeachStepRuntime.java"
+        }
+      ],
+      "actions": [
+        "Extract restart state resolution and rollup aggregation (initializeForeachArtifactRollup and the non-fresh-run branch of createArtifact) into a dedicated ForeachRestartInitializer.",
+        "Group DAO lookups needed by foreach initialization behind a ForeachStateRepository interface to decouple ForeachStepRuntime from three separate DAO classes.",
+        "Simplify start to delegate artifact creation, restart hydration, and error-to-Result mapping to cohesive collaborator methods."
+      ],
+      "rationale": [
+        "Reduces complexity (19) in ForeachStepRuntime, isolates restart/rollup edge cases for targeted testing, and limits coupling to engine DAOs."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "complexity-RedisInstanceStepConcurrencyHandler.java",
+      "title": "Decompose complex functions in RedisInstanceStepConcurrencyHandler.java",
+      "description": "Split functions with CC>=10 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 79,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/concurrency/RedisInstanceStepConcurrencyHandler.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 89.1,
+        "lines": 208
+      }
+    },
+    {
+      "id": "complexity-AwsMetricConstants.java",
+      "title": "Decompose complex functions in AwsMetricConstants.java",
+      "description": "Split functions with CC>=10 and flatten nesting",
+      "priority": "medium",
+      "confidence_score": 0.76,
+      "estimated_roi": 79,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-aws/src/main/java/com/netflix/maestro/engine/metrics/AwsMetricConstants.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 89.9,
+        "lines": 39
+      }
+    },
+    {
+      "id": "complexity-RedisInstanceStepConcurrencyHandlerTest.java",
+      "title": "Decompose complex functions in RedisInstanceStepConcurrencyHandlerTest.java",
+      "description": "Split functions with CC>=4 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 72.4,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-aws/src/test/java/com/netflix/maestro/engine/concurrency/RedisInstanceStepConcurrencyHandlerTest.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 90.2,
+        "lines": 234
+      }
+    },
+    {
+      "id": "complexity-Actions.java",
+      "title": "Decompose complex functions in Actions.java",
+      "description": "Split functions with CC>=6 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 74.6,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Actions.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 88.8,
+        "lines": 234
+      }
+    },
+    {
+      "id": "complexity-Constants.java",
+      "title": "Decompose complex functions in Constants.java",
+      "description": "Split functions with CC>=38 and flatten nesting",
+      "priority": "high",
+      "confidence_score": 0.76,
+      "estimated_roi": 100,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Constants.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 59.7,
+        "lines": 383
+      }
+    },
+    {
+      "id": "complexity-Defaults.java",
+      "title": "Decompose complex functions in Defaults.java",
+      "description": "Split functions with CC>=40 and flatten nesting",
+      "priority": "high",
+      "confidence_score": 0.76,
+      "estimated_roi": 100,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/Defaults.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 60.5,
+        "lines": 153
+      }
+    },
+    {
+      "id": "complexity-UpstreamRestartMode.java",
+      "title": "Decompose complex functions in UpstreamRestartMode.java",
+      "description": "Split functions with CC>=18 and flatten nesting",
+      "priority": "medium",
+      "confidence_score": 0.76,
+      "estimated_roi": 87.8,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/api/UpstreamRestartMode.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 80.7,
+        "lines": 46
+      }
+    },
+    {
+      "id": "complexity-WhileArtifact.java",
+      "title": "Decompose complex functions in WhileArtifact.java",
+      "description": "Split functions with CC>=11 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 80.1,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/artifact/WhileArtifact.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 90.2,
+        "lines": 100
+      }
+    },
+    {
+      "id": "complexity-Properties.java",
+      "title": "Decompose complex functions in Properties.java",
+      "description": "Split functions with CC>=13 and flatten nesting",
+      "priority": "medium",
+      "confidence_score": 0.76,
+      "estimated_roi": 82.3,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/definition/Properties.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 86.9,
+        "lines": 101
+      }
+    },
+    {
+      "id": "complexity-RetryPolicy.java",
+      "title": "Decompose complex functions in RetryPolicy.java",
+      "description": "Split functions with CC>=12 and flatten nesting",
+      "priority": "medium",
+      "confidence_score": 0.76,
+      "estimated_roi": 81.2,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "maestro-common/src/main/java/com/netflix/maestro/models/definition/RetryPolicy.java"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 87.1,
+        "lines": 330
+      }
+    }
+  ],
+  "pattern_scope": [],
+  "version": "v1"
+}
