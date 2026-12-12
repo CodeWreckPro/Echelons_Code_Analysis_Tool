@@ -75,7 +75,9 @@ if (!cfg.isGitHubPages && localBtn) {
 
 async function fetchJsonWithPolling(url, tries = cfg.maxPollTries, intervalMs = cfg.pollIntervalMs) {
   for (let i = 0; i < tries; i++) {
-    const res = await fetch(url, { cache: 'no-store' });
+    const sep = url.includes('?') ? '&' : '?';
+    const targetUrl = cfg.isGitHubPages ? `${url}${sep}t=${Date.now()}` : url;
+    const res = await fetch(targetUrl, { cache: 'no-store' });
     if (res.ok) return res.json();
     if (res.status >= 500) {
       const errBody = await res.json().catch(() => ({}));
@@ -86,11 +88,12 @@ async function fetchJsonWithPolling(url, tries = cfg.maxPollTries, intervalMs = 
   throw new Error('Timed out waiting for analysis artifacts');
 }
 
-async function pollUntilReady(owner, repo) {
+async function pollUntilReady(owner, repo, dispatchedAt) {
+  const since = dispatchedAt || new Date(Date.now() - 5000).toISOString();
   for (let i = 0; i < cfg.maxPollTries; i++) {
     try {
       const stRes = await fetch(
-        `${cfg.statusUrl}?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+        `${cfg.statusUrl}?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}&dispatched_at=${encodeURIComponent(since)}`,
         { cache: 'no-store' }
       );
       if (stRes.ok) {
@@ -109,11 +112,13 @@ async function pollUntilReady(owner, repo) {
     await new Promise((r) => setTimeout(r, cfg.pollIntervalMs));
   }
 
+  setStatus('Waiting for GitHub Pages deployment...', `${owner}/${repo}`);
   const base = `${cfg.pagesBase}/insights/${owner}/${repo}`;
+  const artifactTries = cfg.isGitHubPages ? 45 : 15;
   const [insights, suggestions, codemap] = await Promise.all([
-    fetchJsonWithPolling(`${base}.json`, 15, cfg.pollIntervalMs),
-    fetchJsonWithPolling(`${base}-suggestions.json`, 15, cfg.pollIntervalMs),
-    fetchJsonWithPolling(`${base}-codemap.json`, 15, cfg.pollIntervalMs),
+    fetchJsonWithPolling(`${base}.json`, artifactTries, cfg.pollIntervalMs),
+    fetchJsonWithPolling(`${base}-suggestions.json`, artifactTries, cfg.pollIntervalMs),
+    fetchJsonWithPolling(`${base}-codemap.json`, artifactTries, cfg.pollIntervalMs),
   ]);
   return { insights, suggestions, codemap };
 }
@@ -152,7 +157,11 @@ document.getElementById('analyze-form').addEventListener('submit', async (e) => 
       setStatus('Loaded cached analysis.', `${parsed.owner}/${parsed.repo} · ${insights.repo?.head_sha?.slice(0, 7) || ''}`);
     } else {
       setStatus('Analysis queued. Tracking progress...', `${parsed.owner}/${parsed.repo}`);
-      const { insights, suggestions, codemap } = await pollUntilReady(parsed.owner, parsed.repo);
+      const { insights, suggestions, codemap } = await pollUntilReady(
+        parsed.owner,
+        parsed.repo,
+        dispatchInfo.dispatched_at
+      );
       loadBundles(insights, suggestions, codemap);
       setStatus('Analysis complete.', `${parsed.owner}/${parsed.repo} · ${insights.repo?.head_sha?.slice(0, 7) || ''}`);
     }
