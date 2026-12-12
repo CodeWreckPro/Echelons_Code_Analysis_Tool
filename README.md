@@ -1,185 +1,197 @@
-# EchoLens - AI-Driven Codebase Intelligence Platform
+# EchoLens — Codebase Intelligence Platform
 
-[![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104.1-green.svg)](https://fastapi.tiangolo.com/)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Try It Out](https://img.shields.io/badge/Try%20It%20Out-GitHub%20Pages-38bdf8?style=for-the-badge&logo=github)](https://codewreckpro.github.io/Echelons_Code_Analysis_Tool/)
 
-## 🔍 Overview
-EchoLens is a cutting-edge codebase intelligence platform that leverages AI to provide deep insights into software projects. By combining advanced visualization, machine learning, and predictive analytics, EchoLens helps development teams understand, maintain, and improve their codebase with unprecedented clarity.
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Gemini API](https://img.shields.io/badge/AI-Gemini%20API-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Three.js](https://img.shields.io/badge/3D%20Map-Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![D3.js](https://img.shields.io/badge/Charts-D3.js-F9A03C?logo=d3dotjs&logoColor=white)](https://d3js.org/)
+[![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/features/actions)
+[![Vercel](https://img.shields.io/badge/Serverless-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## ✨ Key Features
+EchoLens analyzes public GitHub repositories for architecture health, churn hotspots, temporal coupling, contributor bus factor, 3D dependency relationships, commit evolution, and AI-guided refactoring priorities.
 
-### 🕒 Code Evolution Timeline
-- **AI-Powered Git Analysis**: Intelligent parsing of commit history with semantic understanding
-- **Visual Change Tracking**: Interactive timeline of code evolution
-- **Semantic Analysis**: Advanced embedding technologies for understanding code changes
+**[Launch EchoLens on GitHub Pages →](https://codewreckpro.github.io/Echelons_Code_Analysis_Tool/)**
 
-### 🎯 AI-Powered Change Storytelling
-- **Smart Commit Analysis**: Natural language summaries of code changes
-- **PR Impact Assessment**: Understand the scope and impact of changes
-- **Component Relationship Mapping**: Visualize how changes affect different parts of the system
+---
 
-### 🔥 Hotspot & Risk Prediction
-- **ML-Driven Risk Analysis**: Identify high-risk files before they cause problems
-- **Complexity Tracking**: Monitor and alert on increasing code complexity
-- **Change Pattern Detection**: Identify potentially problematic code patterns
+## Architecture
 
-### 🛠️ AI Refactor Guide
-- **Smart Refactoring Suggestions**: AI-powered code improvement recommendations
-- **Code Smell Detection**: Automated identification of potential issues
-- **Best Practice Alignment**: Suggestions for improving code quality
+EchoLens uses a **two-stage hybrid analysis pipeline** running on a **GitHub Pages + Vercel Serverless + GitHub Actions** architecture (and also ships an Express server for local development and workspace analysis).
 
-### 🗺️ Interactive 3D Code Map
-- **3D Visualization**: Immersive codebase exploration using Three.js
-- **Dependency Analysis**: Interactive visualization of module relationships
-- **Real-time Updates**: Live updates as your code evolves
+```mermaid
+flowchart LR
+    User["Browser UI (GitHub Pages: docs/)"]
+    VercelDispatch["Vercel API: POST /api/dispatch"]
+    VercelStatus["Vercel API: GET /api/status"]
+    CacheCheck{"gh-pages cache matches HEAD SHA?"}
+    GHActions["GitHub Actions: generate-insights.yml"]
+    Stage1["Stage 1: Git & Static Analyzer"]
+    Stage2["Stage 2: Gemini Structured Synthesis"]
+    GHPages["gh-pages branch (docs/ + insights/)"]
 
-### 📊 Predictive Insights Dashboard
-- **Health Scoring**: Real-time subsystem health monitoring
-- **Smart Alerts**: Proactive "Refactor Now" notifications
-- **Trend Analysis**: Track and predict code quality trends
-
-## Setup
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/echolens.git
-cd echolens
+    User -->|1. Submit repo URL| VercelDispatch
+    VercelDispatch -->|2. Read default branch SHA| CacheCheck
+    CacheCheck -->|Hit| User
+    CacheCheck -->|Miss| GHActions
+    User -->|Poll progress| VercelStatus
+    GHActions --> Stage1 --> Stage2 --> GHPages
+    GHPages -->|3. Fetch JSON bundles| User
 ```
 
-2. Create a virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+### Two-Stage Analysis Pipeline
+
+1. **Stage 1 — Deterministic Static & Git Analysis (`src/services/`)**
+   - Scans repository files and parses Git commit history (`git log --numstat`, diffs, and `HEAD` SHA).
+   - Computes per-file cyclomatic complexity, maintainability index, TODO/FIXME counts, subsystem health scores, churn-vs-complexity danger zones, contributor bus factor / knowledge silos, temporal co-change coupling, test-to-code co-evolution, evolution timeline metrics, and 3D module dependency graphs.
+   - Compresses large codebases into a bounded dossier (top ranked hotspot files, notable commit diffs, entry points, and commit digests) controlled by `config/ai.config.json`.
+2. **Stage 2 — Targeted AI Synthesis (`src/services/geminiInsightsService.ts`)**
+   - Uses `@google/genai` with `responseSchema` structured JSON outputs and retry backoff.
+   - Runs two focused calls configured in `config/ai.config.json`:
+     - **Storytelling & Summary** (`gemini-3.5-flash-lite`): executive summary, chronological evolution phases, commit stories, and developer onboarding reading guide.
+     - **Refactoring & Architecture** (`gemini-4-hydrogen`): prioritized refactor guides grounded in hotspot snippets and temporal coupling pairs.
+   - If `GEMINI_API_KEY` is not set, Stage 1 metrics, the 3D code map, suggestions, and evolution timeline still render while the UI reports `missing_api_key`.
+
+---
+
+## Components & Repository Structure
+
+```text
+.
+├── .github/workflows/
+│   ├── generate-insights.yml     # workflow_dispatch runner: clones target repo, generates JSON, publishes to gh-pages
+│   ├── deploy-pages.yml          # Auto-publishes docs/ frontend changes on push to master/main (keeps cached insights)
+│   └── cleanup-gh-pages.yml      # Weekly Sunday cron pruning cached insights older than 7 days
+├── VercelAPI/                    # Vercel Serverless root directory
+│   ├── package.json
+│   └── api/
+│       ├── dispatch.js           # POST /api/dispatch: validates public repo, checks SHA cache, triggers workflow_dispatch
+│       └── status.js             # GET /api/status: polls Generate Insights & pages-build-deployment run state
+├── config/
+│   └── ai.config.json            # Central AI provider, model names, dossier token/file budgets, and retry config
+├── docs/                         # Static frontend served by GitHub Pages (and Express locally)
+│   ├── index.html                # 5-tab workspace: Overview, 3D Code Map, Evolution & Stories, Refactor Guide, Raw JSON
+│   ├── config.js                 # Auto-switches between Vercel endpoints (GitHub Pages) and local /api/* (Express)
+│   ├── css/pages.css             # Dark-slate dashboard styling
+│   └── js/pages.js               # Polling controller, KPI tables, Three.js 3D graph, D3 timeline, JSON tree inspector
+├── scripts/
+│   ├── generate-insights.ts      # CLI runner outputting <repo>.json, -suggestions.json, -codemap.json, and -meta.json
+│   └── cleanup-insights.mjs      # Retention cleanup script used by cleanup-gh-pages.yml
+├── src/
+│   ├── config/aiConfig.ts        # Loader for config/ai.config.json
+│   ├── types.ts                  # Shared TypeScript interfaces for insights, codemap, suggestions, and AI payloads
+│   ├── routes/                   # Express REST routers (insights, codeMap, suggestions, codeEvolution, pagesAnalyzer, etc.)
+│   └── services/
+│       ├── repoAnalyzer.ts       # Orchestrates Stage 1 + Stage 2 into UnifiedInsightsBundle, SuggestionsBundle, CodeMap bundle
+│       ├── gitAnalysisService.ts # Filesystem scanner, git CLI parser, bus factor, temporal coupling, danger zone
+│       ├── insightsService.ts    # Subsystem health, refactor alerts, resource/maintenance/complexity predictions
+│       ├── codeMapService.ts     # 3D module node coordinates and import dependency links
+│       ├── suggestionsService.ts # Multi-scope (project/subsystem/file/pattern) actionable suggestions
+│       ├── storytellingService.ts
+│       ├── refactorService.ts
+│       └── geminiInsightsService.ts
+├── server.ts                     # Express entry point (serves docs/ and /api/* on port 3000)
+├── package.json
+├── tsconfig.json
+└── .env.example
 ```
 
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+### Key Output Artifacts
 
-4. Set up environment variables:
+Each analyzed repository produces four JSON files under `insights/<owner>/` on the `gh-pages` branch:
+
+- `<repo>.json` — `UnifiedInsightsBundle` (metrics, subsystem health, alerts, predictions, bus factor, temporal coupling, test co-evolution, danger zone, and Gemini AI insights)
+- `<repo>-suggestions.json` — `SuggestionsBundle` across project, subsystem, file (including merged AI refactor guides), and pattern scopes
+- `<repo>-codemap.json` — 3D code map nodes/links, commit evolution timeline, AI evolution phases, and commit stories
+- `<repo>-meta.json` — `head_sha`, `generated_at`, and `ai_status` used for cache validation and weekly cleanup
+
+---
+
+## Usage
+
+### 1. Hosted Web App (GitHub Pages)
+
+1. Open **[https://codewreckpro.github.io/Echelons_Code_Analysis_Tool/](https://codewreckpro.github.io/Echelons_Code_Analysis_Tool/)**.
+2. Paste any public GitHub repository URL (for example, `https://github.com/zed-industries/gpui.git`) and click **Analyze**.
+3. If an up-to-date analysis for that repository's default-branch `HEAD` SHA is already cached on `gh-pages`, results load immediately; otherwise Vercel dispatches the `Generate Insights` GitHub Actions workflow and streams progress until published.
+
+### 2. Self-Hosting Setup (GitHub + Vercel)
+
+1. **GitHub Repository Secrets** (**Settings → Secrets and variables → Actions → Repository secrets**):
+   - `GEMINI_API_KEY`: Gemini API key used by `generate-insights.yml`.
+2. **GitHub Pages** (**Settings → Pages**):
+   - Set **Source** to **Deploy from a branch** → **`gh-pages`** → **`/ (root)`**.
+3. **Vercel Deployment**:
+   - Create a Vercel project with **Root Directory** set to `VercelAPI`.
+   - Configure Vercel environment variables:
+     - `GITHUB_PAT` — GitHub Personal Access Token with permission to trigger `workflow_dispatch` (`actions:write` / `repo`).
+     - `GITHUB_OWNER` — GitHub username or organization hosting this repository.
+     - `GITHUB_REPO` — Repository name (`Echelons_Code_Analysis_Tool`).
+     - `ALLOWED_ORIGIN` — Your GitHub Pages origin (e.g., `https://codewreckpro.github.io`).
+4. **Frontend API Target (`docs/config.js`)**:
+   - Set `VERCEL_API_BASE` to your deployed Vercel project URL.
+
+### 3. Local Development Server
+
+Requirements: **Node.js 22+** (Node.js 24 recommended) and **git**.
+
 ```bash
+git clone https://github.com/CodeWreckPro/Echelons_Code_Analysis_Tool.git
+cd Echelons_Code_Analysis_Tool
+npm install
 cp .env.example .env
-# Edit .env with your configuration
+# Add GEMINI_API_KEY=... inside .env to enable Stage 2 AI synthesis
+npm run dev
 ```
 
-5. Run the development server:
+Open `http://localhost:3000`. In local mode, EchoLens serves the `docs/` frontend directly and reveals an **Analyze Workspace** button alongside local `/api/dispatch` and `/api/status` endpoints.
+
+Available npm scripts:
+
+- `npm run dev` — Starts the Express + TypeScript server (`tsx server.ts`) on port `3000`
+- `npm run build` — Compiles TypeScript into `dist/` (`tsc`)
+- `npm start` — Runs compiled production server (`node dist/server.js`)
+- `npm run lint` — Type-checks the project (`tsc --noEmit`)
+
+### 4. CLI Generation & Cache Cleanup
+
+Run analysis on any local clone directly from the command line:
+
 ```bash
-uvicorn app.main:app --reload
+npx tsx scripts/generate-insights.ts \
+  --repo-path /path/to/repo \
+  --output-dir docs/insights/owner \
+  --owner owner \
+  --repo repo \
+  --repo-url https://github.com/owner/repo.git
 ```
 
-## Project Structure
+Prune cached insights older than 7 days:
 
-```
-echolens/
-├── app/
-│   ├── api/            # API endpoints
-│   ├── core/           # Core business logic
-│   ├── models/         # Database models
-│   └── services/       # Service layer
-├── ai/
-│   ├── models/         # ML models
-│   └── training/       # Training scripts
-├── frontend/
-│   ├── components/     # React components
-│   └── pages/         # Page layouts
-├── docs/              # Documentation
-├── notebooks/         # Jupyter notebooks
-└── tests/            # Test suite
+```bash
+node scripts/cleanup-insights.mjs --dir insights --days 7
 ```
 
-## Documentation
+### 5. Customizing AI Models & Budgets
 
-- [Architecture Overview](docs/architecture.md)
-- [API Documentation](docs/api.md)
-- [ML Model Training](docs/ml_training.md)
+Edit `config/ai.config.json` to change model aliases, token/character budgets, hotspot limits, or retry backoff without modifying application code:
 
-## Model Retraining and Artifacts (v2)
+```json
+{
+  "provider": "gemini",
+  "apiKeyEnvVar": "GEMINI_API_KEY",
+  "models": {
+    "storytellingAndSummary": "gemini-3.5-flash-lite",
+    "refactorAndArchitecture": "gemini-4-hydrogen"
+  }
+}
+```
 
-- Retrain the hotspot prediction model using `ai/training/train_hotspot_model.py`.
-- Example command: `python ai/training/train_hotspot_model.py`
-- The training script saves v2 model artifacts under `ai/models`:
-  - `ai/models/hotspot_prediction_model_v2.joblib`
-  - `ai/models/hotspot_prediction_scaler_v2.joblib`
-  - `ai/models/hotspot_prediction_features_v2.joblib`
-  - `ai/models/hotspot_prediction_explainer_v2.joblib`
-- The API prefers these v2 artifacts and falls back to v1 if missing.
-- No notebook is required to serve the API.
-
-## Notebook Note
-
-- The notebook `notebooks/hotspot_prediction_training.ipynb` is optional and not part of the API runtime.
-- Use it for experimentation, visualization, or alternative training workflows.
-- Ensure any trained artifacts are saved to `ai/models` with the expected filenames so the API can load them.
-
-## How Model Artifacts Are Loaded
-
-- Loader location: `app/services/insights_service.py` in `InsightsService._load_models()`.
-- Artifacts directory: `ai/models` with expected filenames (v2 preferred):
-  - `hotspot_prediction_model_v2.joblib`
-  - `hotspot_prediction_scaler_v2.joblib`
-  - `hotspot_prediction_features_v2.joblib`
-  - `hotspot_prediction_explainer_v2.joblib`
-- Behavior: If v2 artifacts are missing, the service falls back to v1 names and logs a warning; the API still runs.
-- Usage: Loaded artifacts power hotspot/risk predictions in `/api/insights/dashboard` and `/api/insights/predictions/*`.
-- Deployment tip: Ensure the `ai/models` v2 artifacts exist before starting `uvicorn`.
-
-## Contributing
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-## Actionable Suggestions Engine — Overview
-
-EchoLens includes an Actionable Suggestions Engine that produces high-quality, context-aware recommendations across project, subsystem, file, and pattern scopes. Suggestions include confidence scores, estimated ROI/effort, explicit rationales, and prioritized actions (high/medium/low).
-
-Outputs are published to GitHub Pages as two JSON files per repo:
-- `insights/<owner>/<repo>.json` — dashboard metrics, predictions, risks
-- `insights/<owner>/<repo>-suggestions.json` — actionable suggestions bundle
-
-The Pages UI displays both JSONs in two rows for quick review.
-
-## Architecture, Models, and Data Flow
-
-- Services: `InsightsService` (existing), `SuggestionsService` (new)
-- Pipeline: `ai/pipelines/suggestion_pipeline.py` (hybrid ML+rules)
-- Training: `ai/training/suggestion_model.py`
-- Models: `ai/models/suggestion_model.joblib` (lazy-loaded; optional)
-- API: `/api/suggestions` endpoints for bundle and per-file suggestions
-- CI: `.github/workflows/generate-insights.yml` publishes both JSON outputs
-
-Data Flow:
-- CI clones target repo → runs `ci/generate_insights.py` → writes insights and suggestions JSONs → publishes to Pages.
-- FastAPI app exposes live endpoints for programmatic access.
-
-## How the Suggestion Model is Trained
-
-The training script expects a CSV of tabular features derived from:
-- Hotspot, churn, complexity, maintainability index
-- Duplication ratio, ownership concentration, volatility
-- Static-analysis findings and code smell rules
-
-Targets: `priority_score (0–1)`, `roi_score (0–100)`. The model only scores; textual suggestions are generated by rule/heuristics for explainability.
-
-Run:
-```
-python ai/training/suggestion_model.py --features-csv features.csv --output ai/models/suggestion_model.joblib
-```
-
-## How to Extend the Suggestion Ruleset
-
-Edit `ai/pipelines/suggestion_pipeline.py` and add new detectors or actions. The pipeline merges ML scores with rules and heuristics; contributions should include:
-- Detection logic
-- Action list
-- Rationale and horizon
-- Confidence and ROI mapping
-
-## Limitations & Future Work
-
-- LLM-assisted fine-tuning is stubbed for future integration.
-- Suggestions depend on available metrics; missing data falls back to heuristics.
-- Security dependency scans require `requirements.txt` and may be skipped if not present.
+This project is licensed under the **MIT License** (`Copyright (c) 2024 EchoLens`) — see the [LICENSE](LICENSE) file for the full text.
