@@ -7,6 +7,10 @@ on:
         description: "Target public GitHub repo URL (e.g., https://github.com/owner/repo.git)"
         required: true
         type: string
+      request_id:
+        description: "Optional dispatch correlation ID for status polling"
+        required: false
+        type: string
 
 permissions:
   contents: write  # needed to push to gh-pages via GITHUB_TOKEN
@@ -19,7 +23,7 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - name: Checkout this repo
+      - name: Checkout EchoLens repository
         uses: actions/checkout@v4
 
       - name: Parse owner/repo from input
@@ -28,43 +32,41 @@ jobs:
           URL="${{ inputs.repo_url }}"
           URL="${URL%.git}"
           URL="${URL%/}"
-          OWNER=$(echo "$URL" | awk -F'/' '{print $(NF-1)}')
-          REPO=$(echo "$URL" | awk -F'/' '{print $NF}')
+          OWNER=$(echo "$URL" | awk -F'/' '{print $(NF-1)}' | tr -cd '[:alnum:]._-')
+          REPO=$(echo "$URL" | awk -F'/' '{print $NF}' | tr -cd '[:alnum:]._-')
           echo "owner=$OWNER" >> $GITHUB_OUTPUT
           echo "repo=$REPO" >> $GITHUB_OUTPUT
+          echo "request_id=${{ inputs.request_id }}" >> $GITHUB_OUTPUT
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
+          node-version: "22"
+          cache: "npm"
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-ci.txt
+        run: npm ci
 
-      - name: Clone target repo (full history)
+      - name: Clone target repository
         run: |
-          git clone "https://github.com/${{ steps.parse.outputs.owner }}/${{ steps.parse.outputs.repo }}.git" target-repo
-          cd target-repo
-          # If the clone is shallow, unshallow to get full history
-          git fetch --unshallow || true
+          git clone --depth=500 "https://github.com/${{ steps.parse.outputs.owner }}/${{ steps.parse.outputs.repo }}.git" target-repo
 
-      - name: Set PYTHONPATH for app imports
-        run: echo "PYTHONPATH=$GITHUB_WORKSPACE" >> $GITHUB_ENV
-
-      - name: Generate insights JSON
+      - name: Generate insights, codemap, and suggestions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          mkdir -p docs/insights/${{ steps.parse.outputs.owner }}
-          python ci/generate_insights.py \
+          npx tsx scripts/generate-insights.ts \
             --repo-path "$GITHUB_WORKSPACE/target-repo" \
-            --output-path "docs/insights/${{ steps.parse.outputs.owner }}/${{ steps.parse.outputs.repo }}.json" \
-            --suggestions-output-path "docs/insights/${{ steps.parse.outputs.owner }}/${{ steps.parse.outputs.repo }}-suggestions.json"
+            --output-dir "docs/insights/${{ steps.parse.outputs.owner }}" \
+            --owner "${{ steps.parse.outputs.owner }}" \
+            --repo "${{ steps.parse.outputs.repo }}" \
+            --repo-url "${{ inputs.repo_url }}"
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: docs
+          keep_files: true
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com
