@@ -21,21 +21,21 @@ jobs:
 
     steps:
       - name: Checkout main repository (for cleanup script)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           path: repo-main
 
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: gh-pages
           path: gh-pages-site
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Prune stale cached insights
         working-directory: gh-pages-site
