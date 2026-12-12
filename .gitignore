@@ -53,3 +53,8 @@ logs/
 # System
 .DS_Store
 Thumbs.db
+
+# Node / Vercel
+node_modules/
+.vercel/
+bun.lock
