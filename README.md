@@ -14,8 +14,6 @@
 
 EchoLens analyzes public GitHub repositories for architecture health, churn hotspots, temporal coupling, contributor bus factor, 3D dependency relationships, commit evolution, and AI-guided refactoring priorities.
 
-**[Launch EchoLens on GitHub Pages →](https://codewreckpro.github.io/Echelons_Code_Analysis_Tool/)**
-
 ---
 
 ## Architecture
