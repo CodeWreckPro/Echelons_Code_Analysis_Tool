@@ -88,16 +88,23 @@ async function fetchJsonWithPolling(url, tries = cfg.maxPollTries, intervalMs = 
   throw new Error('Timed out waiting for analysis artifacts');
 }
 
-async function pollUntilReady(owner, repo, dispatchedAt) {
+async function pollUntilReady(owner, repo, dispatchedAt, requestId) {
   const since = dispatchedAt || new Date(Date.now() - 5000).toISOString();
+  let runId = '';
   for (let i = 0; i < cfg.maxPollTries; i++) {
     try {
-      const stRes = await fetch(
-        `${cfg.statusUrl}?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}&dispatched_at=${encodeURIComponent(since)}`,
-        { cache: 'no-store' }
-      );
+      const params = new URLSearchParams({
+        owner,
+        repo,
+        dispatched_at: since,
+      });
+      if (requestId) params.set('request_id', requestId);
+      if (runId) params.set('run_id', runId);
+
+      const stRes = await fetch(`${cfg.statusUrl}?${params.toString()}`, { cache: 'no-store' });
       if (stRes.ok) {
         const st = await stRes.json();
+        if (st.run_id) runId = String(st.run_id);
         if (st.step_label) setStatus(st.step_label, `${owner}/${repo}`);
         if (st.status === 'error') {
           throw new Error(st.error || 'Repository analysis failed');
@@ -160,7 +167,8 @@ document.getElementById('analyze-form').addEventListener('submit', async (e) => 
       const { insights, suggestions, codemap } = await pollUntilReady(
         parsed.owner,
         parsed.repo,
-        dispatchInfo.dispatched_at
+        dispatchInfo.dispatched_at,
+        dispatchInfo.request_id
       );
       loadBundles(insights, suggestions, codemap);
       setStatus('Analysis complete.', `${parsed.owner}/${parsed.repo} · ${insights.repo?.head_sha?.slice(0, 7) || ''}`);
