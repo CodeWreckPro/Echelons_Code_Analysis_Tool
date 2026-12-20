@@ -1,4 +1,5 @@
 name: Generate Insights
+run-name: "Generate Insights [${{ inputs.request_id || 'manual' }}] ${{ inputs.repo_url }}"
 
 on:
   workflow_dispatch:
@@ -28,15 +29,17 @@ jobs:
 
       - name: Parse owner/repo from input
         id: parse
+        env:
+          RAW_REPO_URL: ${{ inputs.repo_url }}
+          RAW_REQUEST_ID: ${{ inputs.request_id }}
         run: |
-          URL="${{ inputs.repo_url }}"
-          URL="${URL%.git}"
+          URL="${RAW_REPO_URL%.git}"
           URL="${URL%/}"
           OWNER=$(echo "$URL" | awk -F'/' '{print $(NF-1)}' | tr -cd '[:alnum:]._-')
           REPO=$(echo "$URL" | awk -F'/' '{print $NF}' | tr -cd '[:alnum:]._-')
-          echo "owner=$OWNER" >> $GITHUB_OUTPUT
-          echo "repo=$REPO" >> $GITHUB_OUTPUT
-          echo "request_id=${{ inputs.request_id }}" >> $GITHUB_OUTPUT
+          echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
+          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+          echo "request_id=$RAW_REQUEST_ID" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -52,25 +55,101 @@ jobs:
           fi
 
       - name: Clone target repository
+        env:
+          OWNER: ${{ steps.parse.outputs.owner }}
+          REPO: ${{ steps.parse.outputs.repo }}
         run: |
-          git clone --depth=500 "https://github.com/${{ steps.parse.outputs.owner }}/${{ steps.parse.outputs.repo }}.git" target-repo
+          git clone --depth=500 "https://github.com/${OWNER}/${REPO}.git" target-repo
 
       - name: Generate insights, codemap, and suggestions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OWNER: ${{ steps.parse.outputs.owner }}
+          REPO: ${{ steps.parse.outputs.repo }}
+          RAW_REPO_URL: ${{ inputs.repo_url }}
         run: |
+          mkdir -p "$RUNNER_TEMP/echolens-output"
           npx tsx scripts/generate-insights.ts \
             --repo-path "$GITHUB_WORKSPACE/target-repo" \
-            --output-dir "docs/insights/${{ steps.parse.outputs.owner }}" \
-            --owner "${{ steps.parse.outputs.owner }}" \
-            --repo "${{ steps.parse.outputs.repo }}" \
-            --repo-url "${{ inputs.repo_url }}"
+            --output-dir "$RUNNER_TEMP/echolens-output" \
+            --owner "$OWNER" \
+            --repo "$REPO" \
+            --repo-url "$RAW_REPO_URL"
 
-      - name: Publish to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: docs
-          keep_files: true
-          user_name: github-actions[bot]
-          user_email: github-actions[bot]@users.noreply.github.com
+      - name: Publish insights to gh-pages (atomic retry)
+        env:
+          OWNER: ${{ steps.parse.outputs.owner }}
+          REPO: ${{ steps.parse.outputs.repo }}
+        run: |
+          STAGE_DIR="$RUNNER_TEMP/echolens-output"
+          WORKTREE_DIR="$RUNNER_TEMP/gh-pages-worktree"
+          FILES=(
+            "${REPO}.json"
+            "${REPO}-suggestions.json"
+            "${REPO}-codemap.json"
+            "${REPO}-meta.json"
+          )
+
+          for file in "${FILES[@]}"; do
+            if [ ! -f "${STAGE_DIR}/${file}" ]; then
+              echo "Expected artifact missing: ${STAGE_DIR}/${file}"
+              exit 1
+            fi
+          done
+
+          cleanup_worktree() {
+            git worktree remove --force "$WORKTREE_DIR" >/dev/null 2>&1 || true
+            rm -rf "$WORKTREE_DIR"
+            git worktree prune >/dev/null 2>&1 || true
+          }
+          trap cleanup_worktree EXIT
+
+          for attempt in 1 2 3 4 5 6; do
+            cleanup_worktree
+            if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+              git fetch --no-tags --depth=20 origin gh-pages
+              git worktree add --detach "$WORKTREE_DIR" FETCH_HEAD
+              IS_NEW_BRANCH=0
+            else
+              git worktree add --detach "$WORKTREE_DIR"
+              git -C "$WORKTREE_DIR" checkout --orphan gh-pages
+              git -C "$WORKTREE_DIR" rm -rf . >/dev/null 2>&1 || true
+              cp -r "$GITHUB_WORKSPACE/docs/." "$WORKTREE_DIR/"
+              rm -rf "$WORKTREE_DIR/insights"
+              IS_NEW_BRANCH=1
+            fi
+
+            mkdir -p "$WORKTREE_DIR/insights/${OWNER}"
+            for file in "${FILES[@]}"; do
+              cp "${STAGE_DIR}/${file}" "$WORKTREE_DIR/insights/${OWNER}/${file}"
+            done
+
+            git -C "$WORKTREE_DIR" config user.name "github-actions[bot]"
+            git -C "$WORKTREE_DIR" config user.email "github-actions[bot]@users.noreply.github.com"
+
+            if [ "$IS_NEW_BRANCH" -eq 1 ]; then
+              git -C "$WORKTREE_DIR" add -A
+            else
+              for file in "${FILES[@]}"; do
+                git -C "$WORKTREE_DIR" add "insights/${OWNER}/${file}"
+              done
+            fi
+
+            if git -C "$WORKTREE_DIR" diff --cached --quiet; then
+              echo "No changes to publish for ${OWNER}/${REPO}."
+              exit 0
+            fi
+
+            git -C "$WORKTREE_DIR" commit -m "chore: update insights for ${OWNER}/${REPO}"
+            if git -C "$WORKTREE_DIR" push origin HEAD:gh-pages; then
+              echo "Published insights for ${OWNER}/${REPO} on attempt ${attempt}."
+              exit 0
+            fi
+
+            DELAY=$(( (RANDOM % 5) + attempt * 2 ))
+            echo "Push conflict on attempt ${attempt}, retrying in ${DELAY}s..."
+            sleep "$DELAY"
+          done
+
+          echo "Failed to publish insights to gh-pages after 6 attempts."
+          exit 1

@@ -47,11 +47,20 @@ flowchart LR
    - Computes per-file cyclomatic complexity, maintainability index, TODO/FIXME counts, subsystem health scores, churn-vs-complexity danger zones, contributor bus factor / knowledge silos, temporal co-change coupling, test-to-code co-evolution, evolution timeline metrics, and 3D module dependency graphs.
    - Compresses large codebases into a bounded dossier (top ranked hotspot files, notable commit diffs, entry points, and commit digests) controlled by `config/ai.config.json`.
 2. **Stage 2 — Targeted AI Synthesis (`src/services/geminiInsightsService.ts`)**
-   - Uses `@google/genai` with `responseSchema` structured JSON outputs and retry backoff.
+   - Uses `@google/genai` with `responseSchema` structured JSON outputs and jittered exponential backoff for retryable `429`/`5xx` errors (honoring retry-delay hints and skipping permanent failures).
    - Runs two focused calls configured in `config/ai.config.json`:
      - **Storytelling & Summary** (`gemini-3.5-flash-lite`): executive summary, chronological evolution phases, commit stories, and developer onboarding reading guide.
      - **Refactoring & Architecture** (`gemini-4-hydrogen`): prioritized refactor guides grounded in hotspot snippets and temporal coupling pairs.
    - If `GEMINI_API_KEY` is not set, Stage 1 metrics, the 3D code map, suggestions, and evolution timeline still render while the UI reports `missing_api_key`.
+
+### Concurrency & Reliability
+
+Multiple users can analyze repositories simultaneously without colliding or seeing stale state:
+
+- **Per-repo queuing:** `generate-insights.yml` groups runs by repository URL (`cancel-in-progress: false`), so duplicate submissions queue cleanly instead of canceling each other; subsequent requests matching the cached `HEAD` SHA return immediately.
+- **Exact run correlation (`request_id` → `run_id`):** Each dispatch generates a unique `request_id` embedded in the workflow `run-name`. `GET /api/status` matches strictly on `[request_id]` and returns the resolved `run_id` so subsequent polls query `/actions/runs/{run_id}` directly—preventing users from tracking each other's runs and reducing GitHub API calls.
+- **Conflict-free `gh-pages` publishing:** Instead of bulk-pushing `docs/`, each run stages its four JSON files in `$RUNNER_TEMP` and pushes only `insights/<owner>/<repo>*.json` via a detached `git worktree` with up to 6 backoff retries (initializing an orphan `gh-pages` branch if needed).
+- **Rate-limit resilience:** Gemini calls detect retryable `429`/quota/network/`5xx` errors, honor server retry-delay hints, and back off exponentially with random jitter (capped at 60s), while skipping retries for permanent `400`/`401`/`403`/`404` errors.
 
 ---
 
@@ -60,21 +69,21 @@ flowchart LR
 ```text
 .
 ├── .github/workflows/
-│   ├── generate-insights.yml     # workflow_dispatch runner: clones target repo, generates JSON, publishes to gh-pages
+│   ├── generate-insights.yml     # workflow_dispatch runner: tags run-name with request_id, stages JSON, atomic gh-pages retry push
 │   ├── deploy-pages.yml          # Auto-publishes docs/ frontend changes on push to master/main (keeps cached insights)
 │   └── cleanup-gh-pages.yml      # Weekly Sunday cron pruning cached insights older than 7 days
 ├── VercelAPI/                    # Vercel Serverless root directory
 │   ├── package.json
 │   └── api/
-│       ├── dispatch.js           # POST /api/dispatch: validates public repo, checks SHA cache, triggers workflow_dispatch
-│       └── status.js             # GET /api/status: polls Generate Insights & pages-build-deployment run state
+│       ├── dispatch.js           # POST /api/dispatch: validates public repo, checks SHA cache, triggers workflow_dispatch with request_id
+│       └── status.js             # GET /api/status: matches runs by request_id, locks onto run_id, waits for pages-build-deployment
 ├── config/
 │   └── ai.config.json            # Central AI provider, model names, dossier token/file budgets, and retry config
 ├── docs/                         # Static frontend served by GitHub Pages (and Express locally)
 │   ├── index.html                # 5-tab workspace: Overview, 3D Code Map, Evolution & Stories, Refactor Guide, Raw JSON
 │   ├── config.js                 # Auto-switches between Vercel endpoints (GitHub Pages) and local /api/* (Express)
 │   ├── css/pages.css             # Dark-slate dashboard styling
-│   └── js/pages.js               # Polling controller, KPI tables, Three.js 3D graph, D3 timeline, JSON tree inspector
+│   └── js/pages.js               # request_id/run_id polling controller, KPI tables, Three.js 3D graph, D3 timeline, JSON tree inspector
 ├── scripts/
 │   ├── generate-insights.ts      # CLI runner outputting <repo>.json, -suggestions.json, -codemap.json, and -meta.json
 │   └── cleanup-insights.mjs      # Retention cleanup script used by cleanup-gh-pages.yml

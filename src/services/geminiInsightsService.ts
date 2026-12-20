@@ -66,6 +66,29 @@ export class GeminiInsightsService {
       },
     });
 
+    const isRetryableError = (err: unknown): boolean => {
+      const text = err instanceof Error ? err.message : String(err);
+      const status = (err as { status?: number })?.status;
+      if (status === 429 || (typeof status === 'number' && status >= 500 && status <= 504)) {
+        return true;
+      }
+      if (status === 400 || status === 401 || status === 403 || status === 404) {
+        return false;
+      }
+      return /429|resource_exhausted|rate[\s_-]?limit|quota|500|502|503|504|unavailable|timeout|timed out|econnreset|etimedout|fetch failed/i.test(
+        text
+      );
+    };
+
+    const getRetryDelayMs = (err: unknown, attempt: number): number => {
+      const text = err instanceof Error ? err.message : String(err);
+      const hintMatch = text.match(/retry(?:[\s_-]?after|[\s_-]?in)?["']?\s*[:=]?\s*"?(\d+(?:\.\d+)?)\s*s/i);
+      const hintedMs = hintMatch ? Math.ceil(Number(hintMatch[1]) * 1000) : 0;
+      const expMs = config.retry.baseDelayMs * Math.pow(2, attempt - 1);
+      const jitterMs = Math.floor(Math.random() * Math.max(1000, Math.round(config.retry.baseDelayMs * 0.5)));
+      return Math.min(60000, Math.max(expMs, hintedMs) + jitterMs);
+    };
+
     const callWithRetry = async <T>(fn: () => Promise<T>): Promise<T> => {
       let lastError: unknown;
       for (let attempt = 1; attempt <= config.retry.maxAttempts; attempt++) {
@@ -73,9 +96,10 @@ export class GeminiInsightsService {
           return await fn();
         } catch (err) {
           lastError = err;
-          if (attempt < config.retry.maxAttempts) {
-            await sleep(config.retry.baseDelayMs * attempt);
+          if (attempt >= config.retry.maxAttempts || !isRetryableError(err)) {
+            throw err;
           }
+          await sleep(getRetryDelayMs(err, attempt));
         }
       }
       throw lastError;
