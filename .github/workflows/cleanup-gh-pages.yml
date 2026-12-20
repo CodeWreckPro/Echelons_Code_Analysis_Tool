@@ -37,21 +37,107 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Prune stale cached insights
+      - name: Prune stale insights and squash older history
         working-directory: gh-pages-site
+        env:
+          RAW_DAYS: ${{ inputs.retention_days || '7' }}
         run: |
-          DAYS="${{ inputs.retention_days || '7' }}"
-          node "$GITHUB_WORKSPACE/repo-main/scripts/cleanup-insights.mjs" --dir insights --days "$DAYS"
+          DAYS=$(echo "$RAW_DAYS" | tr -cd '0-9')
+          if [ -z "$DAYS" ] || [ "$DAYS" -lt 1 ]; then
+            DAYS=7
+          fi
 
-      - name: Commit and push cleanup changes
-        working-directory: gh-pages-site
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No stale insights to prune."
-          else
-            git commit -m "chore: weekly cleanup of stale insights"
-            git push origin gh-pages
-          fi
+
+          CUTOFF_EPOCH=$(date -u -d "${DAYS} days ago" +%s)
+          SCRIPT_PATH="$GITHUB_WORKSPACE/repo-main/scripts/cleanup-insights.mjs"
+
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin gh-pages
+            git reset --hard origin/gh-pages
+            git clean -fd
+
+            BASE_SHA=$(git rev-parse HEAD)
+
+            # Check whether any existing commits fall inside the retention window
+            FIRST_KEEP=""
+            while read -r sha ts; do
+              if [ "$ts" -ge "$CUTOFF_EPOCH" ]; then
+                FIRST_KEEP="$sha"
+                break
+              fi
+            done < <(git log --first-parent --reverse --format="%H %ct" HEAD)
+
+            node "$SCRIPT_PATH" --dir insights --days "$DAYS"
+            git add -A
+
+            HAS_CLEANUP_CHANGES=0
+            if ! git diff --cached --quiet; then
+              HAS_CLEANUP_CHANGES=1
+            fi
+
+            # Case 1: All existing commits are older than retention_days -> collapse to one clean root commit
+            if [ -z "$FIRST_KEEP" ]; then
+              TOTAL_COMMITS=$(git rev-list --count HEAD)
+              if [ "$HAS_CLEANUP_CHANGES" -eq 0 ] && [ "$TOTAL_COMMITS" -le 1 ]; then
+                echo "Nothing to prune or squash."
+                exit 0
+              fi
+
+              git checkout --orphan gh-pages-clean
+              git add -A
+              git commit -m "chore: weekly cleanup and squash of gh-pages history (>${DAYS}d)"
+              if git push --force-with-lease="refs/heads/gh-pages:${BASE_SHA}" origin HEAD:gh-pages; then
+                git checkout -B gh-pages HEAD
+                git branch -D gh-pages-clean >/dev/null 2>&1 || true
+                echo "Collapsed gh-pages to a single commit on attempt ${attempt}."
+                exit 0
+              fi
+              git checkout -f gh-pages
+              git branch -D gh-pages-clean >/dev/null 2>&1 || true
+            else
+              # Case 2: Keep commits newer than retention_days, squash older ancestors into one root commit
+              if [ "$HAS_CLEANUP_CHANGES" -eq 1 ]; then
+                git commit -m "chore: weekly cleanup of stale insights"
+              fi
+
+              NEEDS_FORCE_PUSH=0
+              PARENT_COMMIT=$(git rev-parse --verify "${FIRST_KEEP}^" 2>/dev/null || true)
+              if [ -n "$PARENT_COMMIT" ]; then
+                OLD_COUNT=$(git rev-list --count "$PARENT_COMMIT")
+                if [ "$OLD_COUNT" -gt 1 ]; then
+                  echo "Squashing ${OLD_COUNT} commit(s) older than ${DAYS} day(s) into a single root commit..."
+                  SQUASH_ROOT=$(git commit-tree "${PARENT_COMMIT}^{tree}" -m "chore: squash gh-pages history older than ${DAYS} days")
+                  if git rebase --onto "$SQUASH_ROOT" "$PARENT_COMMIT" HEAD; then
+                    NEEDS_FORCE_PUSH=1
+                  else
+                    git rebase --abort || true
+                    echo "Rebase failed; skipping history squash for this run."
+                  fi
+                fi
+              fi
+
+              if [ "$NEEDS_FORCE_PUSH" -eq 1 ]; then
+                if git push --force-with-lease="refs/heads/gh-pages:${BASE_SHA}" origin HEAD:gh-pages; then
+                  echo "Cleaned up and squashed gh-pages history on attempt ${attempt}."
+                  exit 0
+                fi
+              elif [ "$HAS_CLEANUP_CHANGES" -eq 1 ]; then
+                if git push origin HEAD:gh-pages; then
+                  echo "Pushed stale insights cleanup on attempt ${attempt}."
+                  exit 0
+                fi
+              else
+                echo "No stale insights or old history to clean."
+                exit 0
+              fi
+            fi
+
+            DELAY=$(( (RANDOM % 4) + attempt * 2 ))
+            echo "gh-pages updated concurrently (attempt ${attempt}), retrying in ${DELAY}s..."
+            sleep "$DELAY"
+          done
+
+          echo "Failed to update gh-pages after 3 attempts."
+          exit 1
