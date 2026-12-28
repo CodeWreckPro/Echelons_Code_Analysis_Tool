@@ -1,5 +1,5 @@
 name: Generate Insights
-run-name: "Generate Insights [${{ inputs.request_id || 'manual' }}] ${{ inputs.repo_url }}"
+run-name: "Generate Insights [${{ inputs.request_id || 'manual' }}] (${{ inputs.mode || 'full' }}) ${{ inputs.repo_url }}"
 
 on:
   workflow_dispatch:
@@ -12,6 +12,16 @@ on:
         description: "Optional dispatch correlation ID for status polling"
         required: false
         type: string
+      mode:
+        description: "Analysis mode: full, stage1 (no LLM), storytelling, or refactor"
+        required: false
+        default: "full"
+        type: choice
+        options:
+          - full
+          - stage1
+          - storytelling
+          - refactor
 
 permissions:
   contents: write  # needed to push to gh-pages via GITHUB_TOKEN
@@ -32,14 +42,20 @@ jobs:
         env:
           RAW_REPO_URL: ${{ inputs.repo_url }}
           RAW_REQUEST_ID: ${{ inputs.request_id }}
+          RAW_MODE: ${{ inputs.mode || 'full' }}
         run: |
           URL="${RAW_REPO_URL%.git}"
           URL="${URL%/}"
           OWNER=$(echo "$URL" | awk -F'/' '{print $(NF-1)}' | tr -cd '[:alnum:]._-')
           REPO=$(echo "$URL" | awk -F'/' '{print $NF}' | tr -cd '[:alnum:]._-')
+          case "$RAW_MODE" in
+            full|stage1|storytelling|refactor) MODE="$RAW_MODE" ;;
+            *) MODE="full" ;;
+          esac
           echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
           echo "repo=$REPO" >> "$GITHUB_OUTPUT"
           echo "request_id=$RAW_REQUEST_ID" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -52,6 +68,23 @@ jobs:
             npm ci
           else
             npm install --no-audit --no-fund
+          fi
+
+      - name: Fetch existing cached insights for partial merge
+        env:
+          OWNER: ${{ steps.parse.outputs.owner }}
+          REPO: ${{ steps.parse.outputs.repo }}
+        run: |
+          EXISTING_DIR="$RUNNER_TEMP/echolens-existing"
+          rm -rf "$EXISTING_DIR"
+          mkdir -p "$EXISTING_DIR"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --no-tags --depth=1 origin gh-pages >/dev/null 2>&1 || true
+            for file in "${REPO}.json" "${REPO}-suggestions.json" "${REPO}-codemap.json" "${REPO}-meta.json"; do
+              if git cat-file -e "FETCH_HEAD:insights/${OWNER}/${file}" 2>/dev/null; then
+                git show "FETCH_HEAD:insights/${OWNER}/${file}" > "${EXISTING_DIR}/${file}"
+              fi
+            done
           fi
 
       - name: Clone target repository
@@ -67,6 +100,7 @@ jobs:
           OWNER: ${{ steps.parse.outputs.owner }}
           REPO: ${{ steps.parse.outputs.repo }}
           RAW_REPO_URL: ${{ inputs.repo_url }}
+          MODE: ${{ steps.parse.outputs.mode }}
         run: |
           mkdir -p "$RUNNER_TEMP/echolens-output"
           npx tsx scripts/generate-insights.ts \
@@ -74,7 +108,9 @@ jobs:
             --output-dir "$RUNNER_TEMP/echolens-output" \
             --owner "$OWNER" \
             --repo "$REPO" \
-            --repo-url "$RAW_REPO_URL"
+            --repo-url "$RAW_REPO_URL" \
+            --mode "$MODE" \
+            --existing-dir "$RUNNER_TEMP/echolens-existing"
 
       - name: Publish insights to gh-pages (atomic retry)
         env:

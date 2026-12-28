@@ -40,8 +40,27 @@ async function sleep(ms: number) {
 }
 
 export class GeminiInsightsService {
-  async generateInsights(dossier: AiDossierInput): Promise<AiInsightsPayload> {
+  async generateInsights(
+    dossier: AiDossierInput,
+    options?: { runStorytelling?: boolean; runRefactor?: boolean }
+  ): Promise<AiInsightsPayload> {
+    const runStorytelling = options?.runStorytelling ?? true;
+    const runRefactor = options?.runRefactor ?? true;
     const config = loadAiConfig();
+
+    if (!runStorytelling && !runRefactor) {
+      return {
+        status: 'skipped',
+        provider: config.provider,
+        models_used: config.models,
+        sections: { stage1: true, storytelling: false, refactor: false },
+        evolution_phases: [],
+        commit_stories: [],
+        onboarding_guide: [],
+        refactor_guides: [],
+      };
+    }
+
     const apiKey = process.env[config.apiKeyEnvVar]?.trim();
 
     if (!apiKey) {
@@ -49,6 +68,7 @@ export class GeminiInsightsService {
         status: 'missing_api_key',
         provider: config.provider,
         models_used: config.models,
+        sections: { stage1: true, storytelling: false, refactor: false },
         error_message: `${config.apiKeyEnvVar} is not configured. Stage 1 metrics, 3D code map, and evolution timeline are active; add ${config.apiKeyEnvVar} in Secrets to enable AI storytelling and refactoring synthesis.`,
         evolution_phases: [],
         commit_stories: [],
@@ -106,111 +126,113 @@ export class GeminiInsightsService {
     };
 
     try {
-      const storytellingPrompt = this.buildStorytellingPrompt(dossier, config.budgets.maxInputCharsPerCall);
-      const refactorPrompt = this.buildRefactorPrompt(dossier, config.budgets.maxInputCharsPerCall);
+      const storytellingPromise = runStorytelling
+        ? callWithRetry(() =>
+            ai.models.generateContent({
+              model: config.models.storytellingAndSummary,
+              contents: this.buildStorytellingPrompt(dossier, config.budgets.maxInputCharsPerCall),
+              config: {
+                systemInstruction:
+                  'You are an expert staff software engineer analyzing a repository. Produce concise, grounded insights strictly from the provided telemetry and git history. Do not invent file paths or commits.',
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.OBJECT,
+                  required: ['executive_summary', 'evolution_phases', 'commit_stories', 'onboarding_guide'],
+                  properties: {
+                    executive_summary: { type: Type.STRING },
+                    evolution_phases: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        required: ['phase', 'timeframe', 'summary', 'key_areas'],
+                        properties: {
+                          phase: { type: Type.STRING },
+                          timeframe: { type: Type.STRING },
+                          summary: { type: Type.STRING },
+                          key_areas: { type: Type.ARRAY, items: { type: Type.STRING } },
+                        },
+                      },
+                    },
+                    commit_stories: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        required: ['sha', 'title', 'purpose', 'impact', 'affected_components', 'risk_level'],
+                        properties: {
+                          sha: { type: Type.STRING },
+                          title: { type: Type.STRING },
+                          purpose: { type: Type.STRING },
+                          impact: { type: Type.STRING },
+                          affected_components: { type: Type.ARRAY, items: { type: Type.STRING } },
+                          risk_level: { type: Type.STRING },
+                        },
+                      },
+                    },
+                    onboarding_guide: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        required: ['step', 'file_path', 'role', 'reason'],
+                        properties: {
+                          step: { type: Type.INTEGER },
+                          file_path: { type: Type.STRING },
+                          role: { type: Type.STRING },
+                          reason: { type: Type.STRING },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            })
+          )
+        : Promise.resolve(null);
 
-      const [storytellingRes, refactorRes] = await Promise.all([
-        callWithRetry(() =>
-          ai.models.generateContent({
-            model: config.models.storytellingAndSummary,
-            contents: storytellingPrompt,
-            config: {
-              systemInstruction:
-                'You are an expert staff software engineer analyzing a repository. Produce concise, grounded insights strictly from the provided telemetry and git history. Do not invent file paths or commits.',
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.OBJECT,
-                required: ['executive_summary', 'evolution_phases', 'commit_stories', 'onboarding_guide'],
-                properties: {
-                  executive_summary: { type: Type.STRING },
-                  evolution_phases: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      required: ['phase', 'timeframe', 'summary', 'key_areas'],
-                      properties: {
-                        phase: { type: Type.STRING },
-                        timeframe: { type: Type.STRING },
-                        summary: { type: Type.STRING },
-                        key_areas: { type: Type.ARRAY, items: { type: Type.STRING } },
-                      },
-                    },
-                  },
-                  commit_stories: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      required: ['sha', 'title', 'purpose', 'impact', 'affected_components', 'risk_level'],
-                      properties: {
-                        sha: { type: Type.STRING },
-                        title: { type: Type.STRING },
-                        purpose: { type: Type.STRING },
-                        impact: { type: Type.STRING },
-                        affected_components: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        risk_level: { type: Type.STRING },
-                      },
-                    },
-                  },
-                  onboarding_guide: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      required: ['step', 'file_path', 'role', 'reason'],
-                      properties: {
-                        step: { type: Type.INTEGER },
-                        file_path: { type: Type.STRING },
-                        role: { type: Type.STRING },
-                        reason: { type: Type.STRING },
+      const refactorPromise = runRefactor
+        ? callWithRetry(() =>
+            ai.models.generateContent({
+              model: config.models.refactorAndArchitecture,
+              contents: this.buildRefactorPrompt(dossier, config.budgets.maxInputCharsPerCall),
+              config: {
+                systemInstruction:
+                  'You are a principal software architect. Analyze the ranked hotspot files and coupling pairs and return concrete, actionable refactoring steps grounded in the actual code shown.',
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.OBJECT,
+                  required: ['refactor_guides'],
+                  properties: {
+                    refactor_guides: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        required: [
+                          'file_path',
+                          'severity',
+                          'code_smells',
+                          'recommended_pattern',
+                          'concrete_steps',
+                          'estimated_effort',
+                          'expected_impact',
+                        ],
+                        properties: {
+                          file_path: { type: Type.STRING },
+                          severity: { type: Type.STRING },
+                          code_smells: { type: Type.ARRAY, items: { type: Type.STRING } },
+                          recommended_pattern: { type: Type.STRING },
+                          concrete_steps: { type: Type.ARRAY, items: { type: Type.STRING } },
+                          estimated_effort: { type: Type.STRING },
+                          expected_impact: { type: Type.STRING },
+                        },
                       },
                     },
                   },
                 },
               },
-            },
-          })
-        ),
-        callWithRetry(() =>
-          ai.models.generateContent({
-            model: config.models.refactorAndArchitecture,
-            contents: refactorPrompt,
-            config: {
-              systemInstruction:
-                'You are a principal software architect. Analyze the ranked hotspot files and coupling pairs and return concrete, actionable refactoring steps grounded in the actual code shown.',
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.OBJECT,
-                required: ['refactor_guides'],
-                properties: {
-                  refactor_guides: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      required: [
-                        'file_path',
-                        'severity',
-                        'code_smells',
-                        'recommended_pattern',
-                        'concrete_steps',
-                        'estimated_effort',
-                        'expected_impact',
-                      ],
-                      properties: {
-                        file_path: { type: Type.STRING },
-                        severity: { type: Type.STRING },
-                        code_smells: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        recommended_pattern: { type: Type.STRING },
-                        concrete_steps: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        estimated_effort: { type: Type.STRING },
-                        expected_impact: { type: Type.STRING },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          })
-        ),
-      ]);
+            })
+          )
+        : Promise.resolve(null);
+
+      const [storytellingRes, refactorRes] = await Promise.all([storytellingPromise, refactorPromise]);
 
       const cleanJson = (raw?: string) =>
         (raw ?? '{}')
@@ -219,8 +241,12 @@ export class GeminiInsightsService {
           .replace(/^```\s*/i, '')
           .replace(/\s*```$/, '');
 
-      const storyParsed = JSON.parse(cleanJson(storytellingRes.text)) as Partial<StorytellingResponse>;
-      const refactorParsed = JSON.parse(cleanJson(refactorRes.text)) as Partial<RefactorResponse>;
+      const storyParsed = storytellingRes
+        ? (JSON.parse(cleanJson(storytellingRes.text)) as Partial<StorytellingResponse>)
+        : {};
+      const refactorParsed = refactorRes
+        ? (JSON.parse(cleanJson(refactorRes.text)) as Partial<RefactorResponse>)
+        : {};
 
       const evolution_phases: AiEvolutionPhase[] = Array.isArray(storyParsed.evolution_phases)
         ? storyParsed.evolution_phases
@@ -271,11 +297,17 @@ export class GeminiInsightsService {
             }))
         : [];
 
+      const bothDone = runStorytelling && runRefactor;
       return {
-        status: 'completed',
+        status: bothDone ? 'completed' : 'partial',
         provider: config.provider,
         models_used: config.models,
-        executive_summary: storyParsed.executive_summary || 'Analysis completed.',
+        sections: {
+          stage1: true,
+          storytelling: runStorytelling,
+          refactor: runRefactor,
+        },
+        executive_summary: runStorytelling ? storyParsed.executive_summary || 'Analysis completed.' : undefined,
         evolution_phases,
         commit_stories,
         onboarding_guide,
@@ -287,6 +319,7 @@ export class GeminiInsightsService {
         status: 'error',
         provider: config.provider,
         models_used: config.models,
+        sections: { stage1: true, storytelling: false, refactor: false },
         error_message: `Gemini API call failed: ${msg}`,
         evolution_phases: [],
         commit_stories: [],

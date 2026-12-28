@@ -2,6 +2,8 @@ import path from 'node:path';
 import { loadAiConfig } from '../config/aiConfig.js';
 import type {
   ActionableSuggestion,
+  AnalysisMode,
+  AnalysisSections,
   CodeMapAndEvolutionBundle,
   SuggestionsBundle,
   UnifiedInsightsBundle,
@@ -16,17 +18,22 @@ export interface FullAnalysisResult {
   insights: UnifiedInsightsBundle;
   suggestions: SuggestionsBundle;
   codemapBundle: CodeMapAndEvolutionBundle;
+  mode: AnalysisMode;
+  sections: AnalysisSections;
 }
 
 export async function runFullRepositoryAnalysis(
   repoPath: string,
-  meta?: { owner?: string; name?: string; url?: string }
+  meta?: { owner?: string; name?: string; url?: string },
+  mode: AnalysisMode = 'full'
 ): Promise<FullAnalysisResult> {
   const aiConfig = loadAiConfig();
   const resolved = gitAnalysisService.resolveRepoPath(repoPath);
   const repoName = meta?.name || path.basename(resolved) || 'workspace';
   const owner = meta?.owner || 'local';
   const url = meta?.url || '';
+  const runStorytelling = mode === 'full' || mode === 'storytelling';
+  const runRefactor = mode === 'full' || mode === 'refactor';
 
   const [headSha, { files, commits }, dashboard, codemap, baseSuggestions] = await Promise.all([
     gitAnalysisService.getHeadSha(resolved),
@@ -50,28 +57,41 @@ export async function runFullRepositoryAnalysis(
     aiConfig.budgets.maxCommitsInDigest
   );
 
-  const notableCommits = [...commits]
-    .sort((a, b) => b.insertions + b.deletions - (a.insertions + a.deletions))
-    .slice(0, aiConfig.budgets.maxCommitDiffs);
+  const notableCommits = runStorytelling
+    ? [...commits]
+        .sort((a, b) => b.insertions + b.deletions - (a.insertions + a.deletions))
+        .slice(0, aiConfig.budgets.maxCommitDiffs)
+    : [];
 
-  const commitDiffs = await Promise.all(
-    notableCommits.map(async (c) => ({
-      sha: c.hash.slice(0, 8),
-      message: c.message.slice(0, 120),
-      diff: await gitAnalysisService.getCommitDiffSnippet(resolved, c.hash, 45),
-    }))
+  const commitDiffs = runStorytelling
+    ? await Promise.all(
+        notableCommits.map(async (c) => ({
+          sha: c.hash.slice(0, 8),
+          message: c.message.slice(0, 120),
+          diff: await gitAnalysisService.getCommitDiffSnippet(resolved, c.hash, 45),
+        }))
+      )
+    : [];
+
+  const ai = await geminiInsightsService.generateInsights(
+    {
+      repoName: `${owner}/${repoName}`,
+      metrics: dashboard.codebase_metrics,
+      subsystemHealth: dashboard.subsystem_health,
+      temporalCoupling,
+      commitsDigest,
+      commitDiffs,
+      hotspotFiles,
+      entryPoints,
+    },
+    { runStorytelling, runRefactor }
   );
 
-  const ai = await geminiInsightsService.generateInsights({
-    repoName: `${owner}/${repoName}`,
-    metrics: dashboard.codebase_metrics,
-    subsystemHealth: dashboard.subsystem_health,
-    temporalCoupling,
-    commitsDigest,
-    commitDiffs,
-    hotspotFiles,
-    entryPoints,
-  });
+  const sections: AnalysisSections = {
+    stage1: true,
+    storytelling: Boolean(ai.sections?.storytelling),
+    refactor: Boolean(ai.sections?.refactor),
+  };
 
   // Merge Stage 2 AI refactor guides into the SuggestionsBundle file_scope so UI displays both deterministic + AI advice
   const aiSuggestions: ActionableSuggestion[] = (ai.refactor_guides || []).map((g, idx) => {
@@ -137,5 +157,5 @@ export async function runFullRepositoryAnalysis(
     commit_stories: ai.commit_stories,
   };
 
-  return { insights, suggestions, codemapBundle };
+  return { insights, suggestions, codemapBundle, mode, sections };
 }

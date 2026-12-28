@@ -132,13 +132,22 @@ export interface AiRefactorGuideItem {
   expected_impact: string;
 }
 
+export type AnalysisMode = 'full' | 'stage1' | 'storytelling' | 'refactor';
+
+export interface AnalysisSections {
+  stage1: boolean;
+  storytelling: boolean;
+  refactor: boolean;
+}
+
 export interface AiInsightsPayload {
-  status: 'completed' | 'missing_api_key' | 'error';
+  status: 'completed' | 'partial' | 'skipped' | 'missing_api_key' | 'error';
   provider: string;
   models_used: {
     storytellingAndSummary: string;
     refactorAndArchitecture: string;
   };
+  sections?: AnalysisSections;
   error_message?: string;
   executive_summary?: string;
   evolution_phases: AiEvolutionPhase[];
