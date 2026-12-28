@@ -29,11 +29,20 @@ HEALTH_SECTIONS: tuple[str, ...] = (
     "suggestions",
 )
 
+VIEW_TO_MODE: dict[AnalysisView, AnalysisMode] = {
+    "full": "full",
+    "metrics": "stage1",
+    "codemap": "stage1",
+    "storytelling": "storytelling",
+    "refactor": "refactor",
+}
+
 GITHUB_REPO_URL_RE = re.compile(
     r"^https://github\.com/([a-zA-Z0-9._-]+)/([a-zA-Z0-9._-]+)$",
     re.IGNORECASE,
 )
 SAFE_SEGMENT_RE = re.compile(r"^[a-zA-Z0-9._-]+$")
+COMMIT_SHA_RE = re.compile(r"^[a-fA-F0-9]{40}$")
 DIGITS_RE = re.compile(r"^\d+$")
 HTTP_TIMEOUT = httpx.Timeout(20.0, connect=10.0)
 
@@ -139,12 +148,31 @@ def _meta_has_mode(meta: dict[str, Any], mode: AnalysisMode) -> bool:
     return has_story and has_refactor
 
 
-def _raw_url(cfg: ServerConfig, owner: str, repo: str, suffix: str) -> str:
-    ts = int(time.time() * 1000)
-    return (
-        f"https://raw.githubusercontent.com/{cfg['gh_owner']}/{cfg['gh_repo']}"
-        f"/gh-pages/insights/{owner}/{repo}{suffix}?t={ts}"
+async def _resolve_gh_pages_sha(client: httpx.AsyncClient, cfg: ServerConfig) -> str:
+    ref_resp = await client.get(
+        f"https://api.github.com/repos/{cfg['gh_owner']}/{cfg['gh_repo']}"
+        "/git/ref/heads/gh-pages",
+        headers={**_auth_headers(cfg["pat"]), "Cache-Control": "no-cache"},
     )
+    if ref_resp.status_code == 200:
+        sha = str((ref_resp.json().get("object") or {}).get("sha") or "")
+        if COMMIT_SHA_RE.match(sha):
+            return sha
+    return "gh-pages"
+
+
+def _raw_url(
+    cfg: ServerConfig, owner: str, repo: str, suffix: str, ref: str = "gh-pages"
+) -> str:
+    safe_ref = quote(ref, safe="")
+    base = (
+        f"https://raw.githubusercontent.com/{cfg['gh_owner']}/{cfg['gh_repo']}"
+        f"/{safe_ref}/insights/{owner}/{repo}{suffix}"
+    )
+    if COMMIT_SHA_RE.match(ref):
+        return base
+    ts = int(time.time() * 1000)
+    return f"{base}?t={ts}"
 
 
 async def _fetch_json(client: httpx.AsyncClient, url: str) -> dict[str, Any] | None:
@@ -209,16 +237,17 @@ async def _load_view_bundle(
     repo: str,
     view: AnalysisView,
     sections: list[str] | None = None,
+    ref: str = "gh-pages",
 ) -> dict[str, Any]:
     need_insights = view in ("full", "metrics", "storytelling", "refactor")
     need_suggestions = view in ("full", "metrics", "refactor")
     need_codemap = view in ("full", "codemap")
 
     tasks: list[Any] = [
-        _fetch_json(client, _raw_url(cfg, owner, repo, ".json")) if need_insights else asyncio.sleep(0),
-        _fetch_json(client, _raw_url(cfg, owner, repo, "-suggestions.json")) if need_suggestions else asyncio.sleep(0),
-        _fetch_json(client, _raw_url(cfg, owner, repo, "-codemap.json")) if need_codemap else asyncio.sleep(0),
-        _fetch_json(client, _raw_url(cfg, owner, repo, "-meta.json")),
+        _fetch_json(client, _raw_url(cfg, owner, repo, ".json", ref=ref)) if need_insights else asyncio.sleep(0),
+        _fetch_json(client, _raw_url(cfg, owner, repo, "-suggestions.json", ref=ref)) if need_suggestions else asyncio.sleep(0),
+        _fetch_json(client, _raw_url(cfg, owner, repo, "-codemap.json", ref=ref)) if need_codemap else asyncio.sleep(0),
+        _fetch_json(client, _raw_url(cfg, owner, repo, "-meta.json", ref=ref)),
     ]
     insights, suggestions, codemap, meta = await asyncio.gather(*tasks)
 
@@ -333,10 +362,17 @@ async def _ensure_or_dispatch(
     owner, repo = target["owner"], target["repo"]
 
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
-        head_sha = await _fetch_target_head_sha(client, cfg, owner, repo)
-        meta = await _fetch_json(client, _raw_url(cfg, owner, repo, "-meta.json"))
+        head_sha, gh_pages_sha = await asyncio.gather(
+            _fetch_target_head_sha(client, cfg, owner, repo),
+            _resolve_gh_pages_sha(client, cfg),
+        )
+        meta = await _fetch_json(
+            client, _raw_url(cfg, owner, repo, "-meta.json", ref=gh_pages_sha)
+        )
         if meta and head_sha and meta.get("head_sha") == head_sha and _meta_has_mode(meta, mode):
-            return await _load_view_bundle(client, cfg, owner, repo, view, sections=sections)
+            return await _load_view_bundle(
+                client, cfg, owner, repo, view, sections=sections, ref=gh_pages_sha
+            )
 
         workflow_ref = await _resolve_workflow_ref(client, cfg)
         dispatched_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -504,6 +540,12 @@ async def get_analysis_status(
                     "run_id": matched_run_id,
                 }
 
+            gen_created = _parse_iso_ts(latest.get("created_at")) or 0.0
+            gen_updated = (
+                _parse_iso_ts(latest.get("updated_at") or latest.get("created_at"))
+                or gen_created
+            )
+
             all_runs_resp = await client.get(
                 f"https://api.github.com/repos/{cfg['gh_owner']}/{cfg['gh_repo']}"
                 "/actions/runs?per_page=8",
@@ -511,8 +553,6 @@ async def get_analysis_status(
             )
             if all_runs_resp.status_code == 200:
                 all_runs = all_runs_resp.json().get("workflow_runs") or []
-                gen_created = _parse_iso_ts(latest.get("created_at")) or 0.0
-                gen_updated = _parse_iso_ts(latest.get("updated_at") or latest.get("created_at")) or gen_created
                 pages_run = next(
                     (
                         r
@@ -535,12 +575,26 @@ async def get_analysis_status(
                         "run_id": matched_run_id,
                     }
 
+            gh_pages_sha = await _resolve_gh_pages_sha(client, cfg)
             bundle = await _load_view_bundle(
-                client, cfg, safe_owner, safe_repo, view, sections=sections
+                client,
+                cfg,
+                safe_owner,
+                safe_repo,
+                view,
+                sections=sections,
+                ref=gh_pages_sha,
+            )
+            meta_dict = bundle.get("meta") if isinstance(bundle.get("meta"), dict) else {}
+            meta_ts = _parse_iso_ts(meta_dict.get("generated_at"))
+            is_fresh_for_run = meta_ts is not None and meta_ts >= gen_created - 5.0
+            expected_mode = VIEW_TO_MODE[view]
+            section_ready = bool(meta_dict.get("head_sha")) and (
+                _meta_has_mode(meta_dict, expected_mode) or is_fresh_for_run
             )
             missing_artifact = (
-                (view == "full" and (bundle.get("insights") is None or bundle.get("codemap") is None))
-                or (view in ("metrics", "storytelling", "refactor") and not bundle.get("meta", {}).get("head_sha"))
+                not section_ready
+                or (view == "full" and (bundle.get("insights") is None or bundle.get("codemap") is None))
                 or (view == "codemap" and (bundle.get("data") or {}).get("codemap") is None)
             )
             if missing_artifact and (time.time() - gen_updated) < 60.0:
@@ -571,9 +625,10 @@ async def list_cached_repos(limit: int = 25) -> dict[str, Any]:
     gh_headers = _auth_headers(cfg["pat"])
 
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+        gh_pages_sha = await _resolve_gh_pages_sha(client, cfg)
         tree_resp = await client.get(
             f"https://api.github.com/repos/{cfg['gh_owner']}/{cfg['gh_repo']}"
-            "/git/trees/gh-pages?recursive=1",
+            f"/git/trees/{quote(gh_pages_sha, safe='')}?recursive=1",
             headers=gh_headers,
         )
         if tree_resp.status_code != 200:
@@ -596,7 +651,9 @@ async def list_cached_repos(limit: int = 25) -> dict[str, Any]:
             repo = parts[2].removesuffix("-meta.json")
             if not SAFE_SEGMENT_RE.match(owner) or not SAFE_SEGMENT_RE.match(repo) or ".." in owner or ".." in repo:
                 return None
-            data = await _fetch_json(client, _raw_url(cfg, owner, repo, "-meta.json"))
+            data = await _fetch_json(
+                client, _raw_url(cfg, owner, repo, "-meta.json", ref=gh_pages_sha)
+            )
             if not data:
                 return None
             return {
