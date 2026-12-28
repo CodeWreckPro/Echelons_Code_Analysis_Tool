@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T08:40:47.806Z",
+  "generated_at": "2026-12-28T08:42:15.347Z",
   "codemap": {
     "nodes": [
       {
@@ -462,6 +462,108 @@
       "complexity_delta": 3.3
     }
   ],
-  "evolution_phases": [],
-  "commit_stories": []
+  "evolution_phases": [
+    {
+      "phase": "Initial Creation & Early Testing",
+      "timeframe": "2015",
+      "summary": "Initial establishment of the repository and adoption of the AVA test runner for verifying plain object checks.",
+      "key_areas": [
+        "index.js",
+        "test.js",
+        "package.json"
+      ]
+    },
+    {
+      "phase": "TypeScript & Node.js Modernization",
+      "timeframe": "2019 - 2021",
+      "summary": "Introduction of TypeScript definitions, migration to GitHub Actions from Travis CI, and transition to ECMAScript Modules (ESM).",
+      "key_areas": [
+        "index.d.ts",
+        "index.test-d.ts",
+        ".github/workflows/main.yml"
+      ]
+    },
+    {
+      "phase": "Performance Optimization & Modern Node",
+      "timeframe": "2022 - 2026",
+      "summary": "Addition of benchmarking tools, realm-agnostic enhancements using node:vm, and progressive requirements for modern Node.js runtimes.",
+      "key_areas": [
+        "benchmark.js",
+        "index.js",
+        "package.json"
+      ]
+    }
+  ],
+  "commit_stories": [
+    {
+      "sha": "b371552a",
+      "title": "init",
+      "purpose": "Initialize the repository with base files and configuration.",
+      "impact": "Established the initial file structure and testing baseline.",
+      "affected_components": [
+        "index.js",
+        "test.js",
+        "package.json"
+      ],
+      "risk_level": "low"
+    },
+    {
+      "sha": "1ee301e3",
+      "title": "Add TypeScript definition (#4)",
+      "purpose": "Introduce TypeScript definitions and test type files for consumers.",
+      "impact": "Enabled TypeScript support and type safety checks.",
+      "affected_components": [
+        "index.d.ts",
+        "index.test-d.ts",
+        "package.json"
+      ],
+      "risk_level": "low"
+    },
+    {
+      "sha": "69581e4e",
+      "title": "Require Node.js 12 and move to ESM",
+      "purpose": "Modernize the package by transitioning from CommonJS to native ES modules.",
+      "impact": "Aligned the package with modern JavaScript standards and required Node.js 12+.",
+      "affected_components": [
+        "index.js",
+        "index.d.ts",
+        "package.json"
+      ],
+      "risk_level": "medium"
+    },
+    {
+      "sha": "e334e11a",
+      "title": "Improve performance (#16)",
+      "purpose": "Optimize object type checking and introduce dedicated benchmarking.",
+      "impact": "Improved runtime performance and added performance tracking.",
+      "affected_components": [
+        "benchmark.js",
+        "index.js"
+      ],
+      "risk_level": "low"
+    },
+    {
+      "sha": "97f38e88",
+      "title": "Require Node.js 18 and update devDependencies (#19)",
+      "purpose": "Bump the minimum Node.js engine requirement and refresh dependencies.",
+      "impact": "Ensured compatibility with newer Node versions and updated workflows.",
+      "affected_components": [
+        ".github/workflows/main.yml",
+        "package.json"
+      ],
+      "risk_level": "low"
+    },
+    {
+      "sha": "666df7c1",
+      "title": "Meta tweaks",
+      "purpose": "Update package configurations, metadata, and security contact points.",
+      "impact": "Cleaned up funding configurations and added strict security policy guidelines.",
+      "affected_components": [
+        ".github/security.md",
+        "package.json",
+        "readme.md"
+      ],
+      "risk_level": "low"
+    }
+  ]
 }
