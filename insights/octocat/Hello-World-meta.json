@@ -1,0 +1,13 @@
+{
+  "owner": "octocat",
+  "repo": "Hello-World",
+  "repo_url": "https://github.com/octocat/Hello-World.git",
+  "head_sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+  "generated_at": "2026-12-28T10:48:19.438Z",
+  "ai_status": "completed",
+  "sections": {
+    "stage1": true,
+    "storytelling": true,
+    "refactor": true
+  }
+}

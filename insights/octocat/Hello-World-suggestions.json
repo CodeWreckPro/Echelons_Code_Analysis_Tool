@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-28T10:47:12.403Z",
+  "project_scope": [
+    {
+      "id": "proj-test-ci",
+      "title": "Establish test pyramid and stabilize CI",
+      "description": "Adopt unit -> integration -> e2e mix; gate PRs; add flaky test quarantine",
+      "priority": "low",
+      "confidence_score": 0.78,
+      "estimated_roi": 66,
+      "estimated_effort": "medium",
+      "scope": "project",
+      "categories": [
+        "testability",
+        "ci",
+        "quality"
+      ],
+      "locations": [],
+      "actions": [
+        "Add coverage thresholds (80% unit, 50% integration)",
+        "Enable PR checks: lint, tests, security scan",
+        "Introduce flaky test quarantine with retries and tagging"
+      ],
+      "rationale": [
+        "Volatility and duplication increase change risk; solid tests reduce regressions"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "duplication_ratio": 0,
+        "files_analyzed": 0
+      }
+    }
+  ],
+  "subsystem_scope": [],
+  "file_scope": [],
+  "pattern_scope": [],
+  "version": "v1"
+}

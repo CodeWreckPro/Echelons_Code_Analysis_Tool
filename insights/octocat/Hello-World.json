@@ -1,0 +1,265 @@
+{
+  "repo": {
+    "owner": "octocat",
+    "name": "Hello-World",
+    "url": "https://github.com/octocat/Hello-World.git",
+    "head_sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+    "analyzed_at": "2026-12-28T10:48:19.438Z"
+  },
+  "dashboard": {
+    "subsystem_health": [
+      {
+        "name": "core",
+        "status": "healthy",
+        "complexity_trend": "stable",
+        "last_updated": "2026-12-28T10:47:12.402Z",
+        "score": 86,
+        "issues": []
+      }
+    ],
+    "refactor_alerts": [],
+    "codebase_metrics": {
+      "total_files": 0,
+      "total_commits": 3,
+      "average_complexity": 2.5,
+      "technical_debt_ratio": 0,
+      "code_quality_score": 95.5,
+      "maintainability_index": 80,
+      "test_coverage": 65,
+      "complexity_score": 2.5,
+      "total_loc": 0,
+      "last_analyzed": "2026-12-28T10:47:12.402Z"
+    },
+    "resource_predictions": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 4,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 2,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 2,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "risk_areas": [],
+    "maintenance_predictions": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 2,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity_predictions": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.55,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ],
+    "generated_at": "2026-12-28T10:47:12.402Z",
+    "metrics": {
+      "maintainability_index": 80,
+      "test_coverage": 65,
+      "complexity_score": 2.5
+    },
+    "alerts": [],
+    "predictions": {
+      "complexity_trend": {
+        "trend": "decreasing",
+        "rate": 0.13
+      },
+      "maintenance_needs": {
+        "priority": "Moderate",
+        "recommended_timeline": "30 days"
+      }
+    }
+  },
+  "subsystem_health": [
+    {
+      "name": "core",
+      "status": "healthy",
+      "complexity_trend": "stable",
+      "last_updated": "2026-12-28T10:47:12.402Z",
+      "score": 86,
+      "issues": []
+    }
+  ],
+  "refactor_alerts": [],
+  "metrics": {
+    "total_files": 0,
+    "total_commits": 3,
+    "average_complexity": 2.5,
+    "technical_debt_ratio": 0,
+    "code_quality_score": 95.5,
+    "maintainability_index": 80,
+    "test_coverage": 65,
+    "complexity_score": 2.5,
+    "total_loc": 0,
+    "last_analyzed": "2026-12-28T10:47:12.402Z"
+  },
+  "predictions": {
+    "resource": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 4,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 2,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 2,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "maintenance": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 2,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.55,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ]
+  },
+  "risk_areas": [],
+  "bus_factor": [
+    {
+      "file_path": "README",
+      "primary_author": "Johnneylee Jack Rollins <Johnneylee.rollins@gmail.com>",
+      "author_count": 2,
+      "primary_share_pct": 50,
+      "is_silo": false
+    }
+  ],
+  "temporal_coupling": [],
+  "test_coevolution": {
+    "test_file_count": 0,
+    "source_file_count": 0,
+    "test_to_code_ratio": 0,
+    "commits_with_tests_pct": 0
+  },
+  "danger_zone": [],
+  "ai": {
+    "status": "completed",
+    "provider": "gemini",
+    "models_used": {
+      "storytellingAndSummary": "gemini-3.5-flash-lite",
+      "refactorAndArchitecture": "gemini-4-hydrogen"
+    },
+    "sections": {
+      "stage1": true,
+      "storytelling": true,
+      "refactor": true
+    },
+    "executive_summary": "The octocat/Hello-World repository represents a minimal, foundational project with high code quality and zero technical debt. The architecture consists solely of a single README file managed across a handful of historical commits. Risk levels are extremely low given the trivial scope and lack of complex dependencies.",
+    "evolution_phases": [
+      {
+        "phase": "Initialization",
+        "timeframe": "January 2011",
+        "summary": "Initial creation of the repository with the first commit establishing the README file.",
+        "key_areas": [
+          "README"
+        ]
+      },
+      {
+        "phase": "Refinement and Collaboration",
+        "timeframe": "September 2011 - March 2012",
+        "summary": "Community contribution via pull requests to clean up file formatting, culminating in the integration of the patch.",
+        "key_areas": [
+          "README",
+          "Pull Request Integration"
+        ]
+      }
+    ],
+    "commit_stories": [
+      {
+        "sha": "553c2077",
+        "title": "first commit",
+        "purpose": "Initialize the repository with the baseline README file containing the Hello World message.",
+        "impact": "Established the core project structure and content.",
+        "affected_components": [
+          "README"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "76294131",
+        "title": "New line at end of file",
+        "purpose": "Add a missing newline character at the end of the README file for POSIX compliance.",
+        "impact": "Improved file formatting consistency.",
+        "affected_components": [
+          "README"
+        ],
+        "risk_level": "low"
+      },
+      {
+        "sha": "7fd1a60b",
+        "title": "Merge pull request #6 from Spaceghost/patch-1",
+        "purpose": "Merge external contributions fixing formatting into the main branch.",
+        "impact": "Integrated community contributions successfully into the main codebase.",
+        "affected_components": [
+          "README"
+        ],
+        "risk_level": "low"
+      }
+    ],
+    "onboarding_guide": [
+      {
+        "step": 1,
+        "file_path": "README",
+        "role": "Core Document",
+        "reason": "Serves as the primary and only source file in the repository, containing the foundational text."
+      }
+    ],
+    "refactor_guides": []
+  }
+}
