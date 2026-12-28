@@ -1,0 +1,997 @@
+{
+  "repo": {
+    "owner": "zed-industries",
+    "name": "gpui",
+    "url": "https://github.com/zed-industries/gpui.git",
+    "head_sha": "dae5f99965b8da7f845223060411f6ad9058de72",
+    "analyzed_at": "2026-12-28T07:00:27.566Z"
+  },
+  "dashboard": {
+    "subsystem_health": [
+      {
+        "name": "crates",
+        "status": "critical",
+        "complexity_trend": "stable",
+        "last_updated": "2026-12-28T06:57:02.528Z",
+        "score": 43.1,
+        "issues": [
+          "21 TODO/FIXME marker(s)"
+        ]
+      },
+      {
+        "name": "script",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-28T06:57:02.528Z",
+        "score": 84.3,
+        "issues": []
+      },
+      {
+        "name": ".github",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-28T06:57:02.528Z",
+        "score": 88.3,
+        "issues": []
+      },
+      {
+        "name": "website",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-28T06:57:02.528Z",
+        "score": 88.4,
+        "issues": []
+      }
+    ],
+    "refactor_alerts": [
+      {
+        "file_path": "crates/bench_metrics/src/bench_metrics.rs",
+        "reason": "High complexity (max CC 19); Large module size (2354 lines); Frequent churn (26 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "bench_metrics.rs: High complexity (max CC 19); Large module size (2354 lines); Frequent churn (26 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "crates/gpui/src/action.rs",
+        "reason": "High complexity (max CC 31); Large module size (451 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "action.rs: High complexity (max CC 31); Large module size (451 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "crates/gpui/src/app/async_context.rs",
+        "reason": "High complexity (max CC 35); Large module size (418 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "async_context.rs: High complexity (max CC 35); Large module size (418 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "crates/gpui/src/app.rs",
+        "reason": "High complexity (max CC 16); Large module size (4415 lines); Frequent churn (33 changes)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "app.rs: High complexity (max CC 16); Large module size (4415 lines); Frequent churn (33 changes)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "crates/gpui/src/assets/image_loader.rs",
+        "reason": "High complexity (max CC 22); Large module size (483 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "image_loader.rs: High complexity (max CC 22); Large module size (483 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      },
+      {
+        "file_path": "crates/gpui/src/color.rs",
+        "reason": "High complexity (max CC 23); Large module size (1132 lines)",
+        "severity": "high",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules",
+        "estimated_effort": "high",
+        "message": "color.rs: High complexity (max CC 23); Large module size (1132 lines)",
+        "impact": "High risk of regressions and slower feature delivery"
+      }
+    ],
+    "codebase_metrics": {
+      "total_files": 449,
+      "total_commits": 250,
+      "average_complexity": 4.5,
+      "technical_debt_ratio": 0.428,
+      "code_quality_score": 72.7,
+      "maintainability_index": 80.9,
+      "test_coverage": 69.9,
+      "complexity_score": 4.5,
+      "total_loc": 243703,
+      "last_analyzed": "2026-12-28T06:57:02.558Z"
+    },
+    "resource_predictions": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 40,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 14,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 20,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "risk_areas": [
+      {
+        "area_name": "crates/bench_metrics/src/bench_metrics.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "crates/gpui/src/app/bench_context.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "crates/gpui/src/app/test_context.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "crates/gpui/src/app.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      },
+      {
+        "area_name": "crates/gpui/src/elements/interactivity.rs",
+        "risk_level": "high",
+        "potential_impact": "High impact on system stability and change velocity",
+        "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+      }
+    ],
+    "maintenance_predictions": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 78,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 37,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity_predictions": [
+      {
+        "component": "overall",
+        "predicted_complexity": 4.59,
+        "trend": "stable",
+        "confidence_score": 0.72
+      }
+    ],
+    "generated_at": "2026-12-28T06:57:02.738Z",
+    "metrics": {
+      "maintainability_index": 80.9,
+      "test_coverage": 69.9,
+      "complexity_score": 4.5
+    },
+    "alerts": [
+      {
+        "severity": "high",
+        "message": "bench_metrics.rs: High complexity (max CC 19); Large module size (2354 lines); Frequent churn (26 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "action.rs: High complexity (max CC 31); Large module size (451 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "async_context.rs: High complexity (max CC 35); Large module size (418 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "app.rs: High complexity (max CC 16); Large module size (4415 lines); Frequent churn (33 changes)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "image_loader.rs: High complexity (max CC 22); Large module size (483 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      },
+      {
+        "severity": "high",
+        "message": "color.rs: High complexity (max CC 23); Large module size (1132 lines)",
+        "impact": "High risk of regressions and slower feature delivery",
+        "suggested_action": "Decompose large functions and extract cohesive helper modules"
+      }
+    ],
+    "predictions": {
+      "complexity_trend": {
+        "trend": "stable",
+        "rate": 0.23
+      },
+      "maintenance_needs": {
+        "priority": "High",
+        "recommended_timeline": "30 days"
+      }
+    }
+  },
+  "subsystem_health": [
+    {
+      "name": "crates",
+      "status": "critical",
+      "complexity_trend": "stable",
+      "last_updated": "2026-12-28T06:57:02.528Z",
+      "score": 43.1,
+      "issues": [
+        "21 TODO/FIXME marker(s)"
+      ]
+    },
+    {
+      "name": "script",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-28T06:57:02.528Z",
+      "score": 84.3,
+      "issues": []
+    },
+    {
+      "name": ".github",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-28T06:57:02.528Z",
+      "score": 88.3,
+      "issues": []
+    },
+    {
+      "name": "website",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-28T06:57:02.528Z",
+      "score": 88.4,
+      "issues": []
+    }
+  ],
+  "refactor_alerts": [
+    {
+      "file_path": "crates/bench_metrics/src/bench_metrics.rs",
+      "reason": "High complexity (max CC 19); Large module size (2354 lines); Frequent churn (26 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "bench_metrics.rs: High complexity (max CC 19); Large module size (2354 lines); Frequent churn (26 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "crates/gpui/src/action.rs",
+      "reason": "High complexity (max CC 31); Large module size (451 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "action.rs: High complexity (max CC 31); Large module size (451 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "crates/gpui/src/app/async_context.rs",
+      "reason": "High complexity (max CC 35); Large module size (418 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "async_context.rs: High complexity (max CC 35); Large module size (418 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "crates/gpui/src/app.rs",
+      "reason": "High complexity (max CC 16); Large module size (4415 lines); Frequent churn (33 changes)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "app.rs: High complexity (max CC 16); Large module size (4415 lines); Frequent churn (33 changes)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "crates/gpui/src/assets/image_loader.rs",
+      "reason": "High complexity (max CC 22); Large module size (483 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "image_loader.rs: High complexity (max CC 22); Large module size (483 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    },
+    {
+      "file_path": "crates/gpui/src/color.rs",
+      "reason": "High complexity (max CC 23); Large module size (1132 lines)",
+      "severity": "high",
+      "suggested_action": "Decompose large functions and extract cohesive helper modules",
+      "estimated_effort": "high",
+      "message": "color.rs: High complexity (max CC 23); Large module size (1132 lines)",
+      "impact": "High risk of regressions and slower feature delivery"
+    }
+  ],
+  "metrics": {
+    "total_files": 449,
+    "total_commits": 250,
+    "average_complexity": 4.5,
+    "technical_debt_ratio": 0.428,
+    "code_quality_score": 72.7,
+    "maintainability_index": 80.9,
+    "test_coverage": 69.9,
+    "complexity_score": 4.5,
+    "total_loc": 243703,
+    "last_analyzed": "2026-12-28T06:57:02.558Z"
+  },
+  "predictions": {
+    "resource": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 40,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 14,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 20,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "maintenance": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 5,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 78,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 37,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity": [
+      {
+        "component": "overall",
+        "predicted_complexity": 4.59,
+        "trend": "stable",
+        "confidence_score": 0.72
+      }
+    ]
+  },
+  "risk_areas": [
+    {
+      "area_name": "crates/bench_metrics/src/bench_metrics.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "crates/gpui/src/app/bench_context.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "crates/gpui/src/app/test_context.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "crates/gpui/src/app.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    },
+    {
+      "area_name": "crates/gpui/src/elements/interactivity.rs",
+      "risk_level": "high",
+      "potential_impact": "High impact on system stability and change velocity",
+      "mitigation_strategy": "Prioritize refactoring, split responsibilities, and expand automated tests"
+    }
+  ],
+  "bus_factor": [
+    {
+      "file_path": "crates/gpui/src/action.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui_macros/tests/derive_context.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui_platform_windows/src/dialog.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".agents/skills/merge/SKILL.md",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/sum_tree/src/tree_map.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/sum_tree/src/cursor.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui_platform_linux/src/linux.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui/src/app/visual_test_context.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui/src/platform/headless.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui/src/test/entity.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui/src/test/executor.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui/src/util.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "crates/gpui_visual_tests/src/scene.rs",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "docs/src/concepts/testing.md",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "release_notes/breaking/headless-test-context.md",
+      "primary_author": "Lukas Wirth <me@lukaswirth.dev>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    }
+  ],
+  "temporal_coupling": [
+    {
+      "file_a": "crates/gpui/src/platform.rs",
+      "file_b": "crates/gpui/src/window.rs",
+      "co_change_count": 17,
+      "confidence": 0.61
+    },
+    {
+      "file_a": "crates/gpui_platform_windows/src/platform.rs",
+      "file_b": "crates/gpui_platform_windows/src/window.rs",
+      "co_change_count": 16,
+      "confidence": 0.57
+    },
+    {
+      "file_a": "crates/gpui/src/gpui.rs",
+      "file_b": "crates/gpui/src/platform.rs",
+      "co_change_count": 14,
+      "confidence": 0.74
+    },
+    {
+      "file_a": "crates/gpui/src/app.rs",
+      "file_b": "crates/gpui/src/window.rs",
+      "co_change_count": 14,
+      "confidence": 0.64
+    },
+    {
+      "file_a": "crates/gpui_platform_windows/src/window.rs",
+      "file_b": "crates/gpui_platform_windows/src/window/events.rs",
+      "co_change_count": 12,
+      "confidence": 0.8
+    },
+    {
+      "file_a": "crates/gpui/src/gpui.rs",
+      "file_b": "crates/gpui/src/window.rs",
+      "co_change_count": 12,
+      "confidence": 0.63
+    },
+    {
+      "file_a": "crates/gpui/src/app.rs",
+      "file_b": "crates/gpui/src/platform.rs",
+      "co_change_count": 11,
+      "confidence": 0.5
+    },
+    {
+      "file_a": "crates/gpui/src/platform/test/window.rs",
+      "file_b": "crates/gpui/src/window.rs",
+      "co_change_count": 9,
+      "confidence": 0.75
+    },
+    {
+      "file_a": "crates/gpui/src/platform.rs",
+      "file_b": "crates/gpui/src/platform/test/platform.rs",
+      "co_change_count": 8,
+      "confidence": 0.8
+    },
+    {
+      "file_a": "crates/gpui/src/app/test_context.rs",
+      "file_b": "crates/gpui/src/window.rs",
+      "co_change_count": 8,
+      "confidence": 0.8
+    },
+    {
+      "file_a": "crates/gpui/src/platform.rs",
+      "file_b": "crates/gpui_platform_linux/src/linux/x11/window.rs",
+      "co_change_count": 8,
+      "confidence": 0.67
+    },
+    {
+      "file_a": "crates/gpui/src/window.rs",
+      "file_b": "crates/gpui_platform_linux/src/linux/x11/window.rs",
+      "co_change_count": 8,
+      "confidence": 0.67
+    }
+  ],
+  "test_coevolution": {
+    "test_file_count": 63,
+    "source_file_count": 386,
+    "test_to_code_ratio": 0.16,
+    "commits_with_tests_pct": 24
+  },
+  "danger_zone": [
+    {
+      "file_path": "crates/bench_metrics/src/bench_metrics.rs",
+      "churn": 26,
+      "complexity": 19,
+      "lines": 2354,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/app/bench_context.rs",
+      "churn": 11,
+      "complexity": 18,
+      "lines": 1780,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/app/test_context.rs",
+      "churn": 20,
+      "complexity": 14,
+      "lines": 1485,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/app.rs",
+      "churn": 33,
+      "complexity": 16,
+      "lines": 4415,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/elements/interactivity.rs",
+      "churn": 19,
+      "complexity": 18,
+      "lines": 6844,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/elements/list.rs",
+      "churn": 6,
+      "complexity": 17,
+      "lines": 4474,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/elements/text.rs",
+      "churn": 6,
+      "complexity": 18,
+      "lines": 1932,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/geometry.rs",
+      "churn": 6,
+      "complexity": 25,
+      "lines": 4217,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/gestures.rs",
+      "churn": 3,
+      "complexity": 17,
+      "lines": 2623,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/gpui.rs",
+      "churn": 28,
+      "complexity": 35,
+      "lines": 575,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/key_dispatch.rs",
+      "churn": 13,
+      "complexity": 16,
+      "lines": 2679,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/platform.rs",
+      "churn": 36,
+      "complexity": 18,
+      "lines": 4285,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/profiler/hang.rs",
+      "churn": 4,
+      "complexity": 16,
+      "lines": 1923,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/profiler/journal.rs",
+      "churn": 4,
+      "complexity": 16,
+      "lines": 3612,
+      "hotspot_score": 1
+    },
+    {
+      "file_path": "crates/gpui/src/profiler.rs",
+      "churn": 6,
+      "complexity": 17,
+      "lines": 2565,
+      "hotspot_score": 1
+    }
+  ],
+  "ai": {
+    "status": "completed",
+    "provider": "gemini",
+    "models_used": {
+      "storytellingAndSummary": "gemini-3.5-flash-lite",
+      "refactorAndArchitecture": "gemini-4-hydrogen"
+    },
+    "executive_summary": "The gpui repository implements a high-performance Rust UI framework with cross-platform desktop, web, and headless support, maintaining an overall code quality score of 72.7 and a modest technical debt ratio of 0.42. The architecture heavily relies on granular platform backends, an efficient custom layout and rendering pipeline, and robust asynchronous scheduling primitives. While core components like crates exhibit higher complexity and numerous TODO markers, overall system health is maintained through rigorous testing abstractions and isolated platform subsystems.",
+    "evolution_phases": [
+      {
+        "phase": "Modularization and Encapsulation",
+        "timeframe": "Early December 2026",
+        "summary": "Focused on breaking dependency cycles between core modules, decoupling graphics/text systems, and extracting reusable interactivity and styling components from monolithic structures like Div.",
+        "key_areas": [
+          "crates/gpui/src/elements/interactivity.rs",
+          "crates/gpui/src/scene.rs",
+          "crates/gpui/src/styled.rs"
+        ]
+      },
+      {
+        "phase": "Test and Scheduler Consolidation",
+        "timeframe": "Mid December 2026",
+        "summary": "Unified standalone, headless, and visual test suites onto TestAppContext and TestScheduler, ensuring predictable task cancellation and robust cross-platform test behavior.",
+        "key_areas": [
+          "crates/gpui/src/app/",
+          "crates/gpui_scheduler/",
+          "crates/gpui/tests/"
+        ]
+      },
+      {
+        "phase": "Platform Backend and Native Parity",
+        "timeframe": "Late December 2026",
+        "summary": "Enhanced platform-specific features across macOS, Windows, Linux, and Web, improving IME composition, clipboard parity, window bounds management, and input handling.",
+        "key_areas": [
+          "crates/gpui_platform_windows/",
+          "crates/gpui_platform_linux/",
+          "crates/gpui_platform_macos/"
+        ]
+      }
+    ],
+    "commit_stories": [
+      {
+        "sha": "eda90bc0",
+        "title": "gpui: Construct `App` at launch and scope application access through context traits (#920)",
+        "purpose": "Ensure immediate flushing of pending updates at launch and scope application access correctly through context traits.",
+        "impact": "Eliminates delayed work execution and refactors context requirements for cleaner entity borrowing.",
+        "affected_components": [
+          "crates/gpui/src/app.rs",
+          "crates/gpui/src/app/async_context.rs",
+          "crates/gpui/src/app/cell.rs"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "sha": "d36fde6e",
+        "title": "gpui_scheduler: Make task cancellation predictable in dedicated sessions and tests (#968)",
+        "purpose": "Provide predictable task cancellation semantics for dedicated executors and test teardown paths.",
+        "impact": "Prevents dangling tasks and process aborts during test teardown and worker panics.",
+        "affected_components": [
+          "crates/gpui_scheduler/",
+          "crates/gpui/src/app.rs"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "sha": "4abea03d",
+        "title": "gpui: Consolidate standalone and headless tests on `TestAppContext` (#925)",
+        "purpose": "Unified fragmented test initialization APIs into a single cohesive TestAppContext builder framework.",
+        "impact": "Streamlined testing patterns across simulated and native contexts, reducing API duplication.",
+        "affected_components": [
+          "crates/gpui/src/app.rs",
+          "crates/gpui/src/app/test_app.rs"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "9c4e51b3",
+        "title": "gpui: Extract reusable interactivity from `Div` (#612)",
+        "purpose": "Decouple interaction traits, state, and scroll helpers from Div into elements::interactivity.",
+        "impact": "Allowed interactive text and other widgets to share tooltip and mouse handling logic cleanly.",
+        "affected_components": [
+          "crates/gpui/src/elements/div.rs",
+          "crates/gpui/src/elements/interactivity.rs"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "e537e187",
+        "title": "gpui: Resolve SVG resources through the filesystem and platform text system (#571)",
+        "purpose": "Eliminate redundant font scans by integrating SVG loading with the platform text system and secure asynchronous file resolution.",
+        "impact": "Ensured registered application fonts apply to SVGs and restricted file exposure.",
+        "affected_components": [
+          "crates/gpui/src/text_system/",
+          "crates/gpui/src/assets/"
+        ],
+        "risk_level": "medium"
+      },
+      {
+        "sha": "a8b318d3",
+        "title": "gpui: Make `ImageFormat` extensible and separate clipboard preferences from decoding (#591)",
+        "purpose": "Allow handling of un-decodable image formats and explicit clipboard preference orderings.",
+        "impact": "Decoupled decoding mechanics from clipboard preferences across multiple platforms.",
+        "affected_components": [
+          "crates/gpui/src/platform/",
+          "crates/gpui/src/assets/"
+        ],
+        "risk_level": "low"
+      }
+    ],
+    "onboarding_guide": [
+      {
+        "step": 1,
+        "file_path": "crates/gpui/examples/view_example/view_example_main.rs",
+        "role": "Entry Point",
+        "reason": "Provides a clean, standalone view example demonstrating standard component initialization and rendering structure."
+      },
+      {
+        "step": 2,
+        "file_path": "crates/gpui/src/app.rs",
+        "role": "Core Architecture",
+        "reason": "Defines the fundamental App structure, event loops, and context traits critical for understanding application flow."
+      },
+      {
+        "step": 3,
+        "file_path": "crates/gpui/tests/test_platform/main.rs",
+        "role": "Testing Framework",
+        "reason": "Shows how test platforms, windows, and simulated asynchronous flows are structured and verified."
+      },
+      {
+        "step": 4,
+        "file_path": "crates/gpui_platform/tests/lifecycle/main.rs",
+        "role": "Lifecycle Integration",
+        "reason": "Demonstrates platform-independent window lifecycle states and event management."
+      }
+    ],
+    "refactor_guides": [
+      {
+        "file_path": "crates/gpui_platform_windows/src/window.rs",
+        "severity": "critical",
+        "code_smells": [
+          "State bag bloat in WindowsWindowState with 25+ Cell, RefCell, and Arc fields mixing geometry, IME, rendering, drag-and-drop, and caption state",
+          "Interior mutability sprawl enabling direct field coupling across events.rs (12 co-changes, 0.8 confidence) and platform.rs (16 co-changes, 0.57 confidence)"
+        ],
+        "recommended_pattern": "State Decomposition and Encapsulated Sub-State Facades",
+        "concrete_steps": [
+          "Split WindowsWindowState into cohesive sub-structs: WindowGeometryState (frame, client_size, restore, display, pending_dpi_change_frame), InputImeState (input_handler, ime_enabled, pending_surrogate, last_reported_modifiers), RenderFrameState (renderer, frame_signal, frame_requested, force_render_pending), and DragState (pending_external_drag, click_state).",
+          "Replace public or module-wide Cell field access from window/events.rs with intent-revealing methods on WindowsWindowInner (e.g., begin_dpi_change, queue_forced_render).",
+          "Extract DrawCoordinator and DrawWindowGuard into a dedicated draw_coordinator submodule shared cleanly with WindowsPlatformInner."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Reduces co-change frequency between window.rs, window/events.rs, and platform.rs while isolating Win32 re-entrancy invariants."
+      },
+      {
+        "file_path": "crates/gpui/src/platform.rs",
+        "severity": "critical",
+        "code_smells": [
+          "Monolithic hub mixing core Platform/PlatformWindow traits, DisplayEvent, WindowVisibility, ActivationPolicy, and cfg-gated test/headless/layer_shell modules",
+          "High fan-out temporal coupling with window.rs (17 co-changes), gpui.rs (14 co-changes), app.rs (11 co-changes), test/platform.rs (8 co-changes), and x11/window.rs (8 co-changes)"
+        ],
+        "recommended_pattern": "Interface Segregation and Submodule Extraction",
+        "concrete_steps": [
+          "Move display types (DisplayEvent, DisplayChanges, refresh_interval_from_hz) and WindowVisibility into dedicated platform/display.rs and platform/window.rs submodules.",
+          "Move ActivationPolicy and ActivityGuard into platform/app_lifecycle.rs so macOS-specific deprecations and utility guards do not clutter the core trait file.",
+          "Separate optional platform capabilities (X11/Wayland extensions via if_x11!/if_wayland!, headless rendering, and test hooks) into extension traits so backend edits in x11/window.rs and test/platform.rs do not touch core platform definitions."
+        ],
+        "estimated_effort": "high",
+        "expected_impact": "Eliminates shotgun surgery across core GPUI and platform crates when adding display, window, or backend-specific methods."
+      },
+      {
+        "file_path": "crates/gpui/src/app.rs",
+        "severity": "high",
+        "code_smells": [
+          "God module mixing Application builder, ApplicationHandle, AppContext impl, and conditional test/bench/visual_test harnesses",
+          "Tight lifecycle coupling with window.rs (14 co-changes, 0.64 confidence) via open_window_sync, WindowInvalidator, and PromptBuilder imports"
+        ],
+        "recommended_pattern": "Builder Extraction and Windowing Boundary Facade",
+        "concrete_steps": [
+          "Extract Application, ApplicationHandle, and their AppContext implementation into crates/gpui/src/app/application.rs, keeping app.rs as a thin module coordinator.",
+          "Move test_context, test_input, test_rendering, and visual_test_context wiring into a dedicated app/testing.rs cfg module.",
+          "Introduce a narrow WindowLifecycleHost interface between App and Window to encapsulate open_window_sync and WindowInvalidator interactions."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Lowers churn in app.rs and decouples application lifecycle changes from internal window implementation details."
+      },
+      {
+        "file_path": "crates/gpui/src/gpui.rs",
+        "severity": "high",
+        "code_smells": [
+          "Fragile manual barrel re-exporting hundreds of individual symbols from app, elements, platform, and interactive modules",
+          "High temporal coupling with platform.rs (14 co-changes, 0.74 confidence) and window.rs (12 co-changes, 0.63 confidence) whenever public items are added or moved"
+        ],
+        "recommended_pattern": "Grouped Module Facade Re-exports",
+        "concrete_steps": [
+          "Replace granular per-symbol pub use lists for app, elements, interactive, and platform with structured module-level pub use submodules (or prelude-scoped re-exports) controlled inside each module.",
+          "Group cfg-gated test-support, bench-support, profiler, and inspector re-exports into dedicated feature-gated export blocks inside their owning modules rather than enumerating them in gpui.rs.",
+          "Keep gpui.rs focused on crate attributes, external crate re-exports, and top-level module declarations."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Stops routine additions in platform.rs and window.rs from triggering merge conflicts and co-changes in gpui.rs."
+      },
+      {
+        "file_path": "crates/gpui_platform_windows/src/destination_list.rs",
+        "severity": "high",
+        "code_smells": [
+          "High cyclomatic complexity (105) in procedural COM orchestration functions (create_destination_list, add_dock_menu, add_recent_folders, create_shell_link) with function-wide unsafe blocks",
+          "Non-idiomatic &Vec<SmallVec<[PathBuf; 2]>> parameters in fill_destination_list and add_recent_folders instead of slices",
+          "Mixed business rules (e.g., hardcoded New Window description override, explorer.exe icon fallback, INFOTIPSIZE UTF-16 null scan) and Win32 ShellLink construction"
+        ],
+        "recommended_pattern": "Imperative Shell with Functional Core and Narrow Unsafe COM Wrappers",
+        "concrete_steps": [
+          "Change removed: &Vec<SmallVec<[PathBuf; 2]>> to removed: &[SmallVec<[PathBuf; 2]>] in fill_destination_list and add_recent_folders.",
+          "Extract pure helper functions to map dock menu items and workspace paths into a plain ShellLinkSpec struct (argument, description, icon, title) before touching COM.",
+          "Extract a small utf16_z_to_string helper for INFOTIPSIZE buffer decoding and limit unsafe blocks strictly to individual Win32 COM calls inside a ShellLinkBuilder helper."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Drops cyclomatic complexity significantly, makes JumpList entry formatting unit-testable without COM mocks, and narrows unsafe audit surface."
+      },
+      {
+        "file_path": "crates/gpui_platform_windows/src/wic.rs",
+        "severity": "high",
+        "code_smells": [
+          "Long monolithic convert_to_png function (complexity 95) wrapping validation, GIF metadata parsing, pixel conversion, canvas blitting, and PNG encoding in a single function-wide unsafe block",
+          "Manual stride/offset arithmetic (top * stride + left * 4) interleaved with raw COM resource initialization and IStream reads"
+        ],
+        "recommended_pattern": "Pipeline Stage Decomposition with Scoped Unsafe Helpers",
+        "concrete_steps": [
+          "Split convert_to_png into focused functions: decode_first_frame, read_canvas_geometry (handling GIF metadata vs standard frames), blit_and_encode_png, and read_stream_to_vec.",
+          "Wrap SHCreateMemStream, IWICImagingFactory creation, and IStream_Read in small safe-interface wrappers that document and isolate their safety preconditions.",
+          "Validate stride, offset, and buffer length via checked_mul/checked_add into a small CanvasLayout struct before allocating the output canvas."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Reduces cognitive complexity of WIC conversion and isolates unsafe Win32 COM invariants into small, verifiable helpers."
+      },
+      {
+        "file_path": "crates/gpui_visual_tests/src/render.rs",
+        "severity": "medium",
+        "code_smells": [
+          "Duplicated headless window creation, Host entity setup, window removal, and run_until_parked teardown across render_with and render_in_sequence",
+          "Hardcoded 15-entry include_bytes! font list and filesystem CJK_FONT loading coupled directly into the SceneRenderer module"
+        ],
+        "recommended_pattern": "Scoped Test Harness Helper and Font Registry Extraction",
+        "concrete_steps": [
+          "Extract CJK_FONT, FONTS, FALLBACK_FONTS, bundled_fonts, and fallback_fonts into a dedicated crates/gpui_visual_tests/src/fonts.rs module.",
+          "Extract a private with_headless_host helper on SceneRenderer that opens the headless window, builds the Host entity, executes a closure, and guarantees window.remove_window() plus run_until_parked() cleanup.",
+          "Share render_with and render_in_sequence setup through with_headless_host to eliminate duplicated window lifecycle code."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Removes duplication in SceneRenderer and keeps font asset management isolated from frame-capture logic."
+      },
+      {
+        "file_path": "crates/gpui_platform_macos/src/keyboard.rs",
+        "severity": "medium",
+        "code_smells": [
+          "Large embedded lookup match table in get_key_equivalents inflating churn (17 commits) and mixing generated data with MacKeyboardLayout logic",
+          "Duplicated character-mapping slices across equivalent layouts such as com.apple.keylayout.ABC-QWERTZ and com.apple.keylayout.Austrian",
+          "Repeated allocation and population of FxHashMap on every MacKeyboardLayout::mapper() invocation"
+        ],
+        "recommended_pattern": "Data-Driven Static Lookup Table and Flyweight Sharing",
+        "concrete_steps": [
+          "Move the generated layout-to-key-equivalents match table into a dedicated key_equivalents_data.rs module so generated updates do not cause churn in keyboard logic.",
+          "Consolidate identical layout arms (e.g., ABC-QWERTZ and Austrian) under shared match patterns or alias constants.",
+          "Replace per-call FxHashMap::from_iter construction in MacKeyboardMapper::new with a static/LazyLock lookup or sorted slice binary search so mapper() is zero-allocation."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Eliminates repeated heap allocations during key mapping and isolates generated keyboard table churn from MacKeyboardLayout implementation."
+      }
+    ]
+  }
+}

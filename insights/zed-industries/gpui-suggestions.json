@@ -1,0 +1,1127 @@
+{
+  "generated_at": "2026-12-28T06:57:02.817Z",
+  "project_scope": [
+    {
+      "id": "proj-test-ci",
+      "title": "Establish test pyramid and stabilize CI",
+      "description": "Adopt unit -> integration -> e2e mix; gate PRs; add flaky test quarantine",
+      "priority": "low",
+      "confidence_score": 0.78,
+      "estimated_roi": 69,
+      "estimated_effort": "medium",
+      "scope": "project",
+      "categories": [
+        "testability",
+        "ci",
+        "quality"
+      ],
+      "locations": [],
+      "actions": [
+        "Add coverage thresholds (80% unit, 50% integration)",
+        "Enable PR checks: lint, tests, security scan",
+        "Introduce flaky test quarantine with retries and tagging"
+      ],
+      "rationale": [
+        "Volatility and duplication increase change risk; solid tests reduce regressions"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "duplication_ratio": 0,
+        "files_analyzed": 449
+      }
+    }
+  ],
+  "subsystem_scope": [
+    {
+      "id": "subsys-mod-.github",
+      "title": "Modularize .github boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "medium",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": ".github/scripts/test_visual_comparisons.py"
+        },
+        {
+          "file_path": ".github/scripts/visual-comparisons.py"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 2
+      }
+    },
+    {
+      "id": "subsys-mod-crates",
+      "title": "Modularize crates boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/bench_metrics/src/bench_metrics.rs"
+        },
+        {
+          "file_path": "crates/gpui/build.rs"
+        },
+        {
+          "file_path": "crates/gpui/examples/a11y.rs"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 419
+      }
+    },
+    {
+      "id": "subsys-mod-script",
+      "title": "Modularize script boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "medium",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "script/lib/release-notes.mjs"
+        },
+        {
+          "file_path": "script/lib/release-notes.test.mjs"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 2
+      }
+    },
+    {
+      "id": "subsys-mod-website",
+      "title": "Modularize website boundaries",
+      "description": "Extract clear interfaces, reduce coupling, define anti-corruption layer",
+      "priority": "high",
+      "confidence_score": 0.69,
+      "estimated_roi": 75,
+      "estimated_effort": "medium",
+      "scope": "subsystem",
+      "categories": [
+        "architecture",
+        "modularity"
+      ],
+      "locations": [
+        {
+          "file_path": "website/astro.config.mjs"
+        },
+        {
+          "file_path": "website/demos/counter/index.html"
+        },
+        {
+          "file_path": "website/demos/counter/src/counter.rs"
+        }
+      ],
+      "actions": [
+        "Define service interfaces",
+        "Encapsulate shared state",
+        "Introduce dependency inversion"
+      ],
+      "rationale": [
+        "Subsystem sprawl complicates ownership and review"
+      ],
+      "horizon": "1m",
+      "metadata": {
+        "files": 26
+      }
+    }
+  ],
+  "file_scope": [
+    {
+      "id": "ai-refactor-1-window.rs",
+      "title": "State Decomposition and Encapsulated Sub-State Facades in window.rs",
+      "description": "State bag bloat in WindowsWindowState with 25+ Cell, RefCell, and Arc fields mixing geometry, IME, rendering, drag-and-drop, and caption state; Interior mutability sprawl enabling direct field coupling across events.rs (12 co-changes, 0.8 confidence) and platform.rs (16 co-changes, 0.57 confidence)",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "State bag bloat in WindowsWindowState with 25+ Cell, RefCell, and Arc fields mixing geometry, IME, rendering, drag-and-drop, and caption state",
+        "Interior mutability sprawl enabling direct field coupling across events.rs (12 co-changes, 0.8 confidence) and platform.rs (16 co-changes, 0.57 confidence)"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_windows/src/window.rs"
+        }
+      ],
+      "actions": [
+        "Split WindowsWindowState into cohesive sub-structs: WindowGeometryState (frame, client_size, restore, display, pending_dpi_change_frame), InputImeState (input_handler, ime_enabled, pending_surrogate, last_reported_modifiers), RenderFrameState (renderer, frame_signal, frame_requested, force_render_pending), and DragState (pending_external_drag, click_state).",
+        "Replace public or module-wide Cell field access from window/events.rs with intent-revealing methods on WindowsWindowInner (e.g., begin_dpi_change, queue_forced_render).",
+        "Extract DrawCoordinator and DrawWindowGuard into a dedicated draw_coordinator submodule shared cleanly with WindowsPlatformInner."
+      ],
+      "rationale": [
+        "Reduces co-change frequency between window.rs, window/events.rs, and platform.rs while isolating Win32 re-entrancy invariants."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-2-platform.rs",
+      "title": "Interface Segregation and Submodule Extraction in platform.rs",
+      "description": "Monolithic hub mixing core Platform/PlatformWindow traits, DisplayEvent, WindowVisibility, ActivationPolicy, and cfg-gated test/headless/layer_shell modules; High fan-out temporal coupling with window.rs (17 co-changes), gpui.rs (14 co-changes), app.rs (11 co-changes), test/platform.rs (8 co-changes), and x11/window.rs (8 co-changes)",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Monolithic hub mixing core Platform/PlatformWindow traits, DisplayEvent, WindowVisibility, ActivationPolicy, and cfg-gated test/headless/layer_shell modules",
+        "High fan-out temporal coupling with window.rs (17 co-changes), gpui.rs (14 co-changes), app.rs (11 co-changes), test/platform.rs (8 co-changes), and x11/window.rs (8 co-changes)"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/platform.rs"
+        }
+      ],
+      "actions": [
+        "Move display types (DisplayEvent, DisplayChanges, refresh_interval_from_hz) and WindowVisibility into dedicated platform/display.rs and platform/window.rs submodules.",
+        "Move ActivationPolicy and ActivityGuard into platform/app_lifecycle.rs so macOS-specific deprecations and utility guards do not clutter the core trait file.",
+        "Separate optional platform capabilities (X11/Wayland extensions via if_x11!/if_wayland!, headless rendering, and test hooks) into extension traits so backend edits in x11/window.rs and test/platform.rs do not touch core platform definitions."
+      ],
+      "rationale": [
+        "Eliminates shotgun surgery across core GPUI and platform crates when adding display, window, or backend-specific methods."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-3-app.rs",
+      "title": "Builder Extraction and Windowing Boundary Facade in app.rs",
+      "description": "God module mixing Application builder, ApplicationHandle, AppContext impl, and conditional test/bench/visual_test harnesses; Tight lifecycle coupling with window.rs (14 co-changes, 0.64 confidence) via open_window_sync, WindowInvalidator, and PromptBuilder imports",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "God module mixing Application builder, ApplicationHandle, AppContext impl, and conditional test/bench/visual_test harnesses",
+        "Tight lifecycle coupling with window.rs (14 co-changes, 0.64 confidence) via open_window_sync, WindowInvalidator, and PromptBuilder imports"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/app.rs"
+        }
+      ],
+      "actions": [
+        "Extract Application, ApplicationHandle, and their AppContext implementation into crates/gpui/src/app/application.rs, keeping app.rs as a thin module coordinator.",
+        "Move test_context, test_input, test_rendering, and visual_test_context wiring into a dedicated app/testing.rs cfg module.",
+        "Introduce a narrow WindowLifecycleHost interface between App and Window to encapsulate open_window_sync and WindowInvalidator interactions."
+      ],
+      "rationale": [
+        "Lowers churn in app.rs and decouples application lifecycle changes from internal window implementation details."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-4-gpui.rs",
+      "title": "Grouped Module Facade Re-exports in gpui.rs",
+      "description": "Fragile manual barrel re-exporting hundreds of individual symbols from app, elements, platform, and interactive modules; High temporal coupling with platform.rs (14 co-changes, 0.74 confidence) and window.rs (12 co-changes, 0.63 confidence) whenever public items are added or moved",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Fragile manual barrel re-exporting hundreds of individual symbols from app, elements, platform, and interactive modules",
+        "High temporal coupling with platform.rs (14 co-changes, 0.74 confidence) and window.rs (12 co-changes, 0.63 confidence) whenever public items are added or moved"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/gpui.rs"
+        }
+      ],
+      "actions": [
+        "Replace granular per-symbol pub use lists for app, elements, interactive, and platform with structured module-level pub use submodules (or prelude-scoped re-exports) controlled inside each module.",
+        "Group cfg-gated test-support, bench-support, profiler, and inspector re-exports into dedicated feature-gated export blocks inside their owning modules rather than enumerating them in gpui.rs.",
+        "Keep gpui.rs focused on crate attributes, external crate re-exports, and top-level module declarations."
+      ],
+      "rationale": [
+        "Stops routine additions in platform.rs and window.rs from triggering merge conflicts and co-changes in gpui.rs."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-5-destination_list.rs",
+      "title": "Imperative Shell with Functional Core and Narrow Unsafe COM Wrappers in destination_list.rs",
+      "description": "High cyclomatic complexity (105) in procedural COM orchestration functions (create_destination_list, add_dock_menu, add_recent_folders, create_shell_link) with function-wide unsafe blocks; Non-idiomatic &Vec<SmallVec<[PathBuf; 2]>> parameters in fill_destination_list and add_recent_folders instead of slices; Mixed business rules (e.g., hardcoded New Window description override, explorer.exe icon fallback, INFOTIPSIZE UTF-16 null scan) and Win32 ShellLink construction",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "High cyclomatic complexity (105) in procedural COM orchestration functions (create_destination_list, add_dock_menu, add_recent_folders, create_shell_link) with function-wide unsafe blocks",
+        "Non-idiomatic &Vec<SmallVec<[PathBuf; 2]>> parameters in fill_destination_list and add_recent_folders instead of slices"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_windows/src/destination_list.rs"
+        }
+      ],
+      "actions": [
+        "Change removed: &Vec<SmallVec<[PathBuf; 2]>> to removed: &[SmallVec<[PathBuf; 2]>] in fill_destination_list and add_recent_folders.",
+        "Extract pure helper functions to map dock menu items and workspace paths into a plain ShellLinkSpec struct (argument, description, icon, title) before touching COM.",
+        "Extract a small utf16_z_to_string helper for INFOTIPSIZE buffer decoding and limit unsafe blocks strictly to individual Win32 COM calls inside a ShellLinkBuilder helper."
+      ],
+      "rationale": [
+        "Drops cyclomatic complexity significantly, makes JumpList entry formatting unit-testable without COM mocks, and narrows unsafe audit surface."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-6-wic.rs",
+      "title": "Pipeline Stage Decomposition with Scoped Unsafe Helpers in wic.rs",
+      "description": "Long monolithic convert_to_png function (complexity 95) wrapping validation, GIF metadata parsing, pixel conversion, canvas blitting, and PNG encoding in a single function-wide unsafe block; Manual stride/offset arithmetic (top * stride + left * 4) interleaved with raw COM resource initialization and IStream reads",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Long monolithic convert_to_png function (complexity 95) wrapping validation, GIF metadata parsing, pixel conversion, canvas blitting, and PNG encoding in a single function-wide unsafe block",
+        "Manual stride/offset arithmetic (top * stride + left * 4) interleaved with raw COM resource initialization and IStream reads"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_windows/src/wic.rs"
+        }
+      ],
+      "actions": [
+        "Split convert_to_png into focused functions: decode_first_frame, read_canvas_geometry (handling GIF metadata vs standard frames), blit_and_encode_png, and read_stream_to_vec.",
+        "Wrap SHCreateMemStream, IWICImagingFactory creation, and IStream_Read in small safe-interface wrappers that document and isolate their safety preconditions.",
+        "Validate stride, offset, and buffer length via checked_mul/checked_add into a small CanvasLayout struct before allocating the output canvas."
+      ],
+      "rationale": [
+        "Reduces cognitive complexity of WIC conversion and isolates unsafe Win32 COM invariants into small, verifiable helpers."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-7-render.rs",
+      "title": "Scoped Test Harness Helper and Font Registry Extraction in render.rs",
+      "description": "Duplicated headless window creation, Host entity setup, window removal, and run_until_parked teardown across render_with and render_in_sequence; Hardcoded 15-entry include_bytes! font list and filesystem CJK_FONT loading coupled directly into the SceneRenderer module",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Duplicated headless window creation, Host entity setup, window removal, and run_until_parked teardown across render_with and render_in_sequence",
+        "Hardcoded 15-entry include_bytes! font list and filesystem CJK_FONT loading coupled directly into the SceneRenderer module"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_visual_tests/src/render.rs"
+        }
+      ],
+      "actions": [
+        "Extract CJK_FONT, FONTS, FALLBACK_FONTS, bundled_fonts, and fallback_fonts into a dedicated crates/gpui_visual_tests/src/fonts.rs module.",
+        "Extract a private with_headless_host helper on SceneRenderer that opens the headless window, builds the Host entity, executes a closure, and guarantees window.remove_window() plus run_until_parked() cleanup.",
+        "Share render_with and render_in_sequence setup through with_headless_host to eliminate duplicated window lifecycle code."
+      ],
+      "rationale": [
+        "Removes duplication in SceneRenderer and keeps font asset management isolated from frame-capture logic."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-8-keyboard.rs",
+      "title": "Data-Driven Static Lookup Table and Flyweight Sharing in keyboard.rs",
+      "description": "Large embedded lookup match table in get_key_equivalents inflating churn (17 commits) and mixing generated data with MacKeyboardLayout logic; Duplicated character-mapping slices across equivalent layouts such as com.apple.keylayout.ABC-QWERTZ and com.apple.keylayout.Austrian; Repeated allocation and population of FxHashMap on every MacKeyboardLayout::mapper() invocation",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Large embedded lookup match table in get_key_equivalents inflating churn (17 commits) and mixing generated data with MacKeyboardLayout logic",
+        "Duplicated character-mapping slices across equivalent layouts such as com.apple.keylayout.ABC-QWERTZ and com.apple.keylayout.Austrian"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_macos/src/keyboard.rs"
+        }
+      ],
+      "actions": [
+        "Move the generated layout-to-key-equivalents match table into a dedicated key_equivalents_data.rs module so generated updates do not cause churn in keyboard logic.",
+        "Consolidate identical layout arms (e.g., ABC-QWERTZ and Austrian) under shared match patterns or alias constants.",
+        "Replace per-call FxHashMap::from_iter construction in MacKeyboardMapper::new with a static/LazyLock lookup or sorted slice binary search so mapper() is zero-allocation."
+      ],
+      "rationale": [
+        "Eliminates repeated heap allocations during key mapping and isolates generated keyboard table churn from MacKeyboardLayout implementation."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "complexity-visual-comparisons.py",
+      "title": "Decompose complex functions in visual-comparisons.py",
+      "description": "Split functions with CC>=11 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 80.1,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": ".github/scripts/visual-comparisons.py"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 89.8,
+        "lines": 75
+      }
+    },
+    {
+      "id": "complexity-bench_metrics.rs",
+      "title": "Decompose complex functions in bench_metrics.rs",
+      "description": "Split functions with CC>=19 and flatten nesting",
+      "priority": "high",
+      "confidence_score": 0.76,
+      "estimated_roi": 88.9,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/bench_metrics/src/bench_metrics.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 56.9,
+        "lines": 2354
+      }
+    },
+    {
+      "id": "complexity-a11y.rs",
+      "title": "Decompose complex functions in a11y.rs",
+      "description": "Split functions with CC>=6 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 74.6,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/a11y.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 87.3,
+        "lines": 273
+      }
+    },
+    {
+      "id": "complexity-animation.rs",
+      "title": "Decompose complex functions in animation.rs",
+      "description": "Split functions with CC>=6 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 74.6,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/animation.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 85.1,
+        "lines": 372
+      }
+    },
+    {
+      "id": "complexity-data_table.rs",
+      "title": "Decompose complex functions in data_table.rs",
+      "description": "Split functions with CC>=7 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 75.7,
+      "estimated_effort": "high",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/data_table.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 81.9,
+        "lines": 495
+      }
+    },
+    {
+      "id": "complexity-image_http.rs",
+      "title": "Decompose complex functions in image_http.rs",
+      "description": "Split functions with CC>=18 and flatten nesting",
+      "priority": "medium",
+      "confidence_score": 0.76,
+      "estimated_roi": 87.8,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/example_support/image_http.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 79.4,
+        "lines": 91
+      }
+    },
+    {
+      "id": "complexity-focus_visible.rs",
+      "title": "Decompose complex functions in focus_visible.rs",
+      "description": "Split functions with CC>=3 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 71.3,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/focus_visible.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 90.9,
+        "lines": 236
+      }
+    },
+    {
+      "id": "complexity-gradient.rs",
+      "title": "Decompose complex functions in gradient.rs",
+      "description": "Split functions with CC>=3 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 71.3,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/gradient.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 89.3,
+        "lines": 279
+      }
+    },
+    {
+      "id": "complexity-image.rs",
+      "title": "Decompose complex functions in image.rs",
+      "description": "Split functions with CC>=4 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 72.4,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/image/image.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 90,
+        "lines": 224
+      }
+    },
+    {
+      "id": "complexity-image_gallery.rs",
+      "title": "Decompose complex functions in image_gallery.rs",
+      "description": "Split functions with CC>=7 and flatten nesting",
+      "priority": "low",
+      "confidence_score": 0.76,
+      "estimated_roi": 75.7,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "refactor",
+        "complexity"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/examples/image_gallery.rs"
+        }
+      ],
+      "actions": [
+        "Extract helper functions",
+        "Unnest conditionals",
+        "Introduce guard clauses"
+      ],
+      "rationale": [
+        "High cyclomatic complexity harms readability and testability"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "maintainability_index": 87.4,
+        "lines": 293
+      }
+    }
+  ],
+  "pattern_scope": [
+    {
+      "id": "todo-app.rs",
+      "title": "Resolve 2 deferred TODO/FIXME marker(s) in app.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/app.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 2
+      }
+    },
+    {
+      "id": "todo-tooltip.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in tooltip.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/elements/interactivity/tooltip.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-surface.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in surface.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/elements/surface.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-app_menu.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in app_menu.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/platform/app_menu.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-platform.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in platform.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/platform.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-journal.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in journal.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/profiler/journal.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-style.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in style.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/style.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-text_system.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in text_system.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui/src/text_system.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-styles.rs",
+      "title": "Resolve 3 deferred TODO/FIXME marker(s) in styles.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "medium",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_macros/src/styles.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 3
+      }
+    },
+    {
+      "id": "todo-client.rs",
+      "title": "Resolve 1 deferred TODO/FIXME marker(s) in client.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_linux/src/linux/wayland/client.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 1
+      }
+    },
+    {
+      "id": "todo-client.rs",
+      "title": "Resolve 2 deferred TODO/FIXME marker(s) in client.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_linux/src/linux/x11/client.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 2
+      }
+    },
+    {
+      "id": "todo-clipboard.rs",
+      "title": "Resolve 2 deferred TODO/FIXME marker(s) in clipboard.rs",
+      "description": "Track or resolve inline TODO/FIXME comments before technical debt compounds",
+      "priority": "low",
+      "confidence_score": 0.72,
+      "estimated_roi": 64,
+      "estimated_effort": "low",
+      "scope": "pattern",
+      "categories": [
+        "tech_debt",
+        "hygiene"
+      ],
+      "locations": [
+        {
+          "file_path": "crates/gpui_platform_linux/src/linux/x11/clipboard.rs"
+        }
+      ],
+      "actions": [
+        "Convert open TODOs into tracked issues",
+        "Remove stale FIXME blocks"
+      ],
+      "rationale": [
+        "Unresolved inline markers indicate incomplete error handling or edge cases"
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "todo_count": 2
+      }
+    }
+  ],
+  "version": "v1"
+}
