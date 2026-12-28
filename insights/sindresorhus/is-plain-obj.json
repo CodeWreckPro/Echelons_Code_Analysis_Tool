@@ -1,0 +1,453 @@
+{
+  "repo": {
+    "owner": "sindresorhus",
+    "name": "is-plain-obj",
+    "url": "https://github.com/sindresorhus/is-plain-obj.git",
+    "head_sha": "666df7c10035f7e26f27ec214fe5ae3173435f34",
+    "analyzed_at": "2026-12-28T08:40:47.806Z"
+  },
+  "dashboard": {
+    "subsystem_health": [
+      {
+        "name": "root",
+        "status": "healthy",
+        "complexity_trend": "decreasing",
+        "last_updated": "2026-12-28T08:40:47.801Z",
+        "score": 92.8,
+        "issues": []
+      }
+    ],
+    "refactor_alerts": [],
+    "codebase_metrics": {
+      "total_files": 5,
+      "total_commits": 30,
+      "average_complexity": 2.1,
+      "technical_debt_ratio": 0,
+      "code_quality_score": 96.2,
+      "maintainability_index": 95.3,
+      "test_coverage": 91,
+      "complexity_score": 2.1,
+      "total_loc": 161,
+      "last_analyzed": "2026-12-28T08:40:47.801Z"
+    },
+    "resource_predictions": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 13,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 5,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 7,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "risk_areas": [
+      {
+        "area_name": "index.js",
+        "risk_level": "low",
+        "potential_impact": "Moderate impact on maintainability and defect rate",
+        "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+      },
+      {
+        "area_name": "test.js",
+        "risk_level": "low",
+        "potential_impact": "Moderate impact on maintainability and defect rate",
+        "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+      },
+      {
+        "area_name": "index.d.ts",
+        "risk_level": "low",
+        "potential_impact": "Moderate impact on maintainability and defect rate",
+        "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+      }
+    ],
+    "maintenance_predictions": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 2,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity_predictions": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.14,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ],
+    "generated_at": "2026-12-28T08:40:47.802Z",
+    "metrics": {
+      "maintainability_index": 95.3,
+      "test_coverage": 91,
+      "complexity_score": 2.1
+    },
+    "alerts": [],
+    "predictions": {
+      "complexity_trend": {
+        "trend": "decreasing",
+        "rate": 0.11
+      },
+      "maintenance_needs": {
+        "priority": "Moderate",
+        "recommended_timeline": "30 days"
+      }
+    }
+  },
+  "subsystem_health": [
+    {
+      "name": "root",
+      "status": "healthy",
+      "complexity_trend": "decreasing",
+      "last_updated": "2026-12-28T08:40:47.801Z",
+      "score": 92.8,
+      "issues": []
+    }
+  ],
+  "refactor_alerts": [],
+  "metrics": {
+    "total_files": 5,
+    "total_commits": 30,
+    "average_complexity": 2.1,
+    "technical_debt_ratio": 0,
+    "code_quality_score": 96.2,
+    "maintainability_index": 95.3,
+    "test_coverage": 91,
+    "complexity_score": 2.1,
+    "total_loc": 161,
+    "last_analyzed": "2026-12-28T08:40:47.801Z"
+  },
+  "predictions": {
+    "resource": [
+      {
+        "resource_type": "development_velocity",
+        "predicted_need": 13,
+        "confidence_score": 0.78,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "code_review_capacity",
+        "predicted_need": 5,
+        "confidence_score": 0.72,
+        "timeframe": "7_days"
+      },
+      {
+        "resource_type": "testing_effort",
+        "predicted_need": 7,
+        "confidence_score": 0.68,
+        "timeframe": "7_days"
+      }
+    ],
+    "maintenance": [
+      {
+        "maintenance_type": "bug_fixes",
+        "predicted_frequency": 2,
+        "timeframe": "30_days",
+        "confidence_score": 0.74
+      },
+      {
+        "maintenance_type": "refactoring",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.69
+      },
+      {
+        "maintenance_type": "documentation",
+        "predicted_frequency": 1,
+        "timeframe": "30_days",
+        "confidence_score": 0.81
+      }
+    ],
+    "complexity": [
+      {
+        "component": "overall",
+        "predicted_complexity": 2.14,
+        "trend": "decreasing",
+        "confidence_score": 0.72
+      }
+    ]
+  },
+  "risk_areas": [
+    {
+      "area_name": "index.js",
+      "risk_level": "low",
+      "potential_impact": "Moderate impact on maintainability and defect rate",
+      "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+    },
+    {
+      "area_name": "test.js",
+      "risk_level": "low",
+      "potential_impact": "Moderate impact on maintainability and defect rate",
+      "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+    },
+    {
+      "area_name": "index.d.ts",
+      "risk_level": "low",
+      "potential_impact": "Moderate impact on maintainability and defect rate",
+      "mitigation_strategy": "Monitor churn and introduce modular boundaries"
+    }
+  ],
+  "bus_factor": [
+    {
+      "file_path": ".github/funding.yml",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".github/security.md",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "benchmark.js",
+      "primary_author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "license",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".editorconfig",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".gitattributes",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".gitignore",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": ".jshintrc",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 1,
+      "primary_share_pct": 100,
+      "is_silo": true
+    },
+    {
+      "file_path": "package.json",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 3,
+      "primary_share_pct": 88,
+      "is_silo": true
+    },
+    {
+      "file_path": ".travis.yml",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 2,
+      "primary_share_pct": 83,
+      "is_silo": true
+    },
+    {
+      "file_path": "index.test-d.ts",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 2,
+      "primary_share_pct": 75,
+      "is_silo": false
+    },
+    {
+      "file_path": "readme.md",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 2,
+      "primary_share_pct": 70,
+      "is_silo": false
+    },
+    {
+      "file_path": ".github/workflows/main.yml",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 2,
+      "primary_share_pct": 67,
+      "is_silo": false
+    },
+    {
+      "file_path": "test.js",
+      "primary_author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "author_count": 3,
+      "primary_share_pct": 45,
+      "is_silo": false
+    },
+    {
+      "file_path": "index.js",
+      "primary_author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "author_count": 5,
+      "primary_share_pct": 44,
+      "is_silo": false
+    }
+  ],
+  "temporal_coupling": [
+    {
+      "file_a": "package.json",
+      "file_b": "test.js",
+      "co_change_count": 6,
+      "confidence": 0.67
+    },
+    {
+      "file_a": "readme.md",
+      "file_b": "test.js",
+      "co_change_count": 6,
+      "confidence": 0.67
+    },
+    {
+      "file_a": "index.d.ts",
+      "file_b": "readme.md",
+      "co_change_count": 5,
+      "confidence": 0.71
+    },
+    {
+      "file_a": "index.js",
+      "file_b": "test.js",
+      "co_change_count": 5,
+      "confidence": 0.63
+    },
+    {
+      "file_a": "index.js",
+      "file_b": "package.json",
+      "co_change_count": 5,
+      "confidence": 0.63
+    },
+    {
+      "file_a": "package.json",
+      "file_b": "readme.md",
+      "co_change_count": 5,
+      "confidence": 0.56
+    },
+    {
+      "file_a": "index.d.ts",
+      "file_b": "index.test-d.ts",
+      "co_change_count": 4,
+      "confidence": 1
+    },
+    {
+      "file_a": "index.test-d.ts",
+      "file_b": "package.json",
+      "co_change_count": 4,
+      "confidence": 1
+    },
+    {
+      "file_a": ".travis.yml",
+      "file_b": "readme.md",
+      "co_change_count": 4,
+      "confidence": 0.8
+    },
+    {
+      "file_a": ".travis.yml",
+      "file_b": "package.json",
+      "co_change_count": 4,
+      "confidence": 0.8
+    },
+    {
+      "file_a": "index.d.ts",
+      "file_b": "test.js",
+      "co_change_count": 4,
+      "confidence": 0.57
+    },
+    {
+      "file_a": "index.d.ts",
+      "file_b": "index.js",
+      "co_change_count": 4,
+      "confidence": 0.57
+    }
+  ],
+  "test_coevolution": {
+    "test_file_count": 0,
+    "source_file_count": 5,
+    "test_to_code_ratio": 0,
+    "commits_with_tests_pct": 0
+  },
+  "danger_zone": [
+    {
+      "file_path": "test.js",
+      "churn": 11,
+      "complexity": 2,
+      "lines": 47,
+      "hotspot_score": 0.298
+    },
+    {
+      "file_path": "index.js",
+      "churn": 9,
+      "complexity": 8,
+      "lines": 9,
+      "hotspot_score": 0.287
+    },
+    {
+      "file_path": "index.d.ts",
+      "churn": 9,
+      "complexity": 4,
+      "lines": 36,
+      "hotspot_score": 0.264
+    },
+    {
+      "file_path": "index.test-d.ts",
+      "churn": 4,
+      "complexity": 3,
+      "lines": 12,
+      "hotspot_score": 0.135
+    },
+    {
+      "file_path": "benchmark.js",
+      "churn": 2,
+      "complexity": 3,
+      "lines": 57,
+      "hotspot_score": 0.102
+    }
+  ],
+  "ai": {
+    "status": "skipped",
+    "provider": "gemini",
+    "models_used": {
+      "storytellingAndSummary": "gemini-3.5-flash-lite",
+      "refactorAndArchitecture": "gemini-4-hydrogen"
+    },
+    "sections": {
+      "stage1": true,
+      "storytelling": false,
+      "refactor": false
+    },
+    "evolution_phases": [],
+    "commit_stories": [],
+    "onboarding_guide": [],
+    "refactor_guides": []
+  }
+}

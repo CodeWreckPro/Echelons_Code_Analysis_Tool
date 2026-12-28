@@ -1,0 +1,467 @@
+{
+  "generated_at": "2026-12-28T08:40:47.806Z",
+  "codemap": {
+    "nodes": [
+      {
+        "id": "benchmark.js",
+        "name": "benchmark.js",
+        "type": "module",
+        "size": 0.75,
+        "color": "#27ae60",
+        "health_score": 96,
+        "x": 0.99,
+        "y": -19.55,
+        "z": 0,
+        "position": {
+          "x": 0.99,
+          "y": -19.55,
+          "z": 0
+        },
+        "issues": []
+      },
+      {
+        "id": "index.d.ts",
+        "name": "index.d.ts",
+        "type": "module",
+        "size": 0.7,
+        "color": "#27ae60",
+        "health_score": 95,
+        "x": 7.29,
+        "y": -21.64,
+        "z": 8.3,
+        "position": {
+          "x": 7.29,
+          "y": -21.64,
+          "z": 8.3
+        },
+        "issues": []
+      },
+      {
+        "id": "index.js",
+        "name": "index.js",
+        "type": "module",
+        "size": 0.7,
+        "color": "#27ae60",
+        "health_score": 93,
+        "x": -2.85,
+        "y": -13.08,
+        "z": 21.92,
+        "position": {
+          "x": -2.85,
+          "y": -13.08,
+          "z": 21.92
+        },
+        "issues": []
+      },
+      {
+        "id": "index.test-d.ts",
+        "name": "index.test-d.ts",
+        "type": "module",
+        "size": 0.7,
+        "color": "#27ae60",
+        "health_score": 96,
+        "x": -23.8,
+        "y": 6.07,
+        "z": 15.99,
+        "position": {
+          "x": -23.8,
+          "y": 6.07,
+          "z": 15.99
+        },
+        "issues": []
+      },
+      {
+        "id": "test.js",
+        "name": "test.js",
+        "type": "module",
+        "size": 0.7,
+        "color": "#27ae60",
+        "health_score": 97,
+        "x": -25.14,
+        "y": 30.66,
+        "z": -6.65,
+        "position": {
+          "x": -25.14,
+          "y": 30.66,
+          "z": -6.65
+        },
+        "issues": []
+      }
+    ],
+    "connections": [
+      {
+        "source": "index.test-d.ts",
+        "target": "index.js",
+        "strength": 1,
+        "type": "import"
+      },
+      {
+        "source": "test.js",
+        "target": "index.js",
+        "strength": 1,
+        "type": "import"
+      },
+      {
+        "source": "benchmark.js",
+        "target": "index.d.ts",
+        "strength": 0.6,
+        "type": "subsystem"
+      },
+      {
+        "source": "index.d.ts",
+        "target": "index.js",
+        "strength": 0.6,
+        "type": "subsystem"
+      },
+      {
+        "source": "index.js",
+        "target": "index.test-d.ts",
+        "strength": 0.6,
+        "type": "subsystem"
+      },
+      {
+        "source": "index.test-d.ts",
+        "target": "test.js",
+        "strength": 0.6,
+        "type": "subsystem"
+      }
+    ],
+    "links": [
+      {
+        "source": 3,
+        "target": 2
+      },
+      {
+        "source": 4,
+        "target": 2
+      },
+      {
+        "source": 0,
+        "target": 1
+      },
+      {
+        "source": 1,
+        "target": 2
+      },
+      {
+        "source": 2,
+        "target": 3
+      },
+      {
+        "source": 3,
+        "target": 4
+      }
+    ],
+    "metadata": {
+      "total_modules": 5,
+      "total_dependencies": 6,
+      "avg_dependencies": 1.2,
+      "strongly_connected_components": 1,
+      "modularity": 0.42
+    }
+  },
+  "evolution_timeline": [
+    {
+      "sha": "666df7c1",
+      "date": "2026-09-18T19:26:11.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Meta tweaks",
+      "files_changed": 4,
+      "insertions": 7,
+      "deletions": 19,
+      "complexity_delta": -0.24
+    },
+    {
+      "sha": "97f38e88",
+      "date": "2024-05-04T18:51:15.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Require Node.js 18 and update `devDependencies` (#19)",
+      "files_changed": 4,
+      "insertions": 12,
+      "deletions": 12,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "68e8cc77",
+      "date": "2022-06-15T15:37:20.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "4.1.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "e334e11a",
+      "date": "2022-06-15T15:35:46.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Improve performance (#16)",
+      "files_changed": 2,
+      "insertions": 59,
+      "deletions": 2,
+      "complexity_delta": 1.14
+    },
+    {
+      "sha": "c49ab092",
+      "date": "2022-06-14T21:51:01.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Use `node:vm` instead of `vm` (#18)",
+      "files_changed": 3,
+      "insertions": 3,
+      "deletions": 3,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "db81db92",
+      "date": "2022-06-14T14:09:34.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Add one example (#17)",
+      "files_changed": 2,
+      "insertions": 6,
+      "deletions": 0,
+      "complexity_delta": 0.12
+    },
+    {
+      "sha": "a8de2a1a",
+      "date": "2022-06-14T14:09:04.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Add tests for JSON and Atomics (#15)",
+      "files_changed": 1,
+      "insertions": 2,
+      "deletions": 0,
+      "complexity_delta": 0.04
+    },
+    {
+      "sha": "b51c26ac",
+      "date": "2022-06-14T14:08:40.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Make it work across realms (#14)",
+      "files_changed": 4,
+      "insertions": 13,
+      "deletions": 1,
+      "complexity_delta": 0.24
+    },
+    {
+      "sha": "d88f6db1",
+      "date": "2022-06-14T02:51:36.000Z",
+      "author": "ehmicky <ehmicky@users.noreply.github.com>",
+      "message": "Add a test for `Object.create({})` (#13)",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0,
+      "complexity_delta": 0.02
+    },
+    {
+      "sha": "6a4cfe72",
+      "date": "2021-09-07T04:38:37.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Minor tweak",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "8fd127e7",
+      "date": "2021-04-16T19:09:06.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "4.0.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "69581e4e",
+      "date": "2021-04-16T19:08:04.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Require Node.js 12 and move to ESM",
+      "files_changed": 7,
+      "insertions": 14,
+      "deletions": 17,
+      "complexity_delta": -0.06
+    },
+    {
+      "sha": "2bfe260e",
+      "date": "2020-12-01T02:59:29.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Move to GitHub Actions",
+      "files_changed": 3,
+      "insertions": 23,
+      "deletions": 7,
+      "complexity_delta": 0.32
+    },
+    {
+      "sha": "eb9663c8",
+      "date": "2020-10-12T22:19:26.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "3.0.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "1e180417",
+      "date": "2020-10-12T22:18:04.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Require Node.js 10",
+      "files_changed": 7,
+      "insertions": 17,
+      "deletions": 16,
+      "complexity_delta": 0.02
+    },
+    {
+      "sha": "e20ccc10",
+      "date": "2020-10-12T22:11:00.000Z",
+      "author": "Rocktim Saikia <srocktim61@gmail.com>",
+      "message": "Make the TypeScript types stricter (#10)",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "247fd10f",
+      "date": "2020-01-21T10:33:47.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "2.1.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "13acf59b",
+      "date": "2020-01-07T04:19:21.000Z",
+      "author": "fisker Cheung <lionkay@gmail.com>",
+      "message": "Refactor: Use `Object.prototype` directly (#8)",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "06c90ec6",
+      "date": "2019-05-31T12:58:13.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Tidelift tasks",
+      "files_changed": 3,
+      "insertions": 15,
+      "deletions": 3,
+      "complexity_delta": 0.24
+    },
+    {
+      "sha": "bf8117d9",
+      "date": "2019-05-28T10:00:19.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Create funding.yml",
+      "files_changed": 1,
+      "insertions": 3,
+      "deletions": 0,
+      "complexity_delta": 0.06
+    },
+    {
+      "sha": "0b9f2fad",
+      "date": "2019-04-27T09:48:01.000Z",
+      "author": "Corey Farrell <git@cfware.com>",
+      "message": "Add Node.js 12 to testing (#5)",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0,
+      "complexity_delta": 0.02
+    },
+    {
+      "sha": "5d717513",
+      "date": "2019-04-20T07:54:54.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "2.0.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "97480673",
+      "date": "2019-04-20T07:53:32.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Require Node.js 8",
+      "files_changed": 5,
+      "insertions": 7,
+      "deletions": 9,
+      "complexity_delta": -0.04
+    },
+    {
+      "sha": "1ee301e3",
+      "date": "2019-04-20T07:51:22.000Z",
+      "author": "Dimitri Benin <BendingBender@users.noreply.github.com>",
+      "message": "Add TypeScript definition (#4)",
+      "files_changed": 4,
+      "insertions": 46,
+      "deletions": 7,
+      "complexity_delta": 0.78
+    },
+    {
+      "sha": "293bceb1",
+      "date": "2019-01-12T05:55:21.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "Require Node.js 6",
+      "files_changed": 11,
+      "insertions": 98,
+      "deletions": 105,
+      "complexity_delta": -0.14
+    },
+    {
+      "sha": "d84e668e",
+      "date": "2015-12-31T23:49:44.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "update tests for latest AVA version",
+      "files_changed": 2,
+      "insertions": 28,
+      "deletions": 31,
+      "complexity_delta": -0.06
+    },
+    {
+      "sha": "b687098c",
+      "date": "2015-11-05T09:31:51.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "1.1.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "88fd387f",
+      "date": "2015-11-05T09:31:01.000Z",
+      "author": "Michael Mayer <michael@schnittstabil.de>",
+      "message": "Close #1 PR: switch to Object.getPrototypeOf.",
+      "files_changed": 2,
+      "insertions": 11,
+      "deletions": 3,
+      "complexity_delta": 0.16
+    },
+    {
+      "sha": "ca2adca4",
+      "date": "2015-07-11T11:15:58.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "1.0.0",
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "complexity_delta": 0
+    },
+    {
+      "sha": "b371552a",
+      "date": "2015-07-11T11:08:24.000Z",
+      "author": "Sindre Sorhus <sindresorhus@gmail.com>",
+      "message": "init",
+      "files_changed": 10,
+      "insertions": 165,
+      "deletions": 0,
+      "complexity_delta": 3.3
+    }
+  ],
+  "evolution_phases": [],
+  "commit_stories": []
+}

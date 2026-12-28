@@ -1,0 +1,13 @@
+{
+  "owner": "sindresorhus",
+  "repo": "is-plain-obj",
+  "repo_url": "https://github.com/sindresorhus/is-plain-obj.git",
+  "head_sha": "666df7c10035f7e26f27ec214fe5ae3173435f34",
+  "generated_at": "2026-12-28T08:40:47.806Z",
+  "ai_status": "skipped",
+  "sections": {
+    "stage1": true,
+    "storytelling": false,
+    "refactor": false
+  }
+}
