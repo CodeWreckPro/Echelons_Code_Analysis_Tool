@@ -4,7 +4,7 @@
     "name": "is-plain-obj",
     "url": "https://github.com/sindresorhus/is-plain-obj.git",
     "head_sha": "666df7c10035f7e26f27ec214fe5ae3173435f34",
-    "analyzed_at": "2026-12-28T08:43:53.871Z"
+    "analyzed_at": "2026-12-28T08:54:56.268Z"
   },
   "dashboard": {
     "subsystem_health": [
@@ -12,7 +12,7 @@
         "name": "root",
         "status": "healthy",
         "complexity_trend": "decreasing",
-        "last_updated": "2026-12-28T08:43:37.909Z",
+        "last_updated": "2026-12-28T08:53:00.160Z",
         "score": 92.8,
         "issues": []
       }
@@ -28,7 +28,7 @@
       "test_coverage": 91,
       "complexity_score": 2.1,
       "total_loc": 161,
-      "last_analyzed": "2026-12-28T08:43:37.908Z"
+      "last_analyzed": "2026-12-28T08:53:00.160Z"
     },
     "resource_predictions": [
       {
@@ -98,7 +98,7 @@
         "confidence_score": 0.72
       }
     ],
-    "generated_at": "2026-12-28T08:43:37.909Z",
+    "generated_at": "2026-12-28T08:53:00.160Z",
     "metrics": {
       "maintainability_index": 95.3,
       "test_coverage": 91,
@@ -121,7 +121,7 @@
       "name": "root",
       "status": "healthy",
       "complexity_trend": "decreasing",
-      "last_updated": "2026-12-28T08:43:37.909Z",
+      "last_updated": "2026-12-28T08:53:00.160Z",
       "score": 92.8,
       "issues": []
     }
@@ -137,7 +137,7 @@
     "test_coverage": 91,
     "complexity_score": 2.1,
     "total_loc": 161,
-    "last_analyzed": "2026-12-28T08:43:37.908Z"
+    "last_analyzed": "2026-12-28T08:53:00.160Z"
   },
   "predictions": {
     "resource": [
@@ -434,7 +434,7 @@
     }
   ],
   "ai": {
-    "status": "partial",
+    "status": "completed",
     "provider": "gemini",
     "models_used": {
       "storytellingAndSummary": "gemini-3.5-flash-lite",
@@ -443,7 +443,7 @@
     "sections": {
       "stage1": true,
       "storytelling": true,
-      "refactor": false
+      "refactor": true
     },
     "executive_summary": "The is-plain-obj repository provides a compact, highly optimized utility for checking if a value is a plain JavaScript object. The architecture features pristine code quality, high test coverage exceeding 90%, and negligible technical debt with an extremely small codebase under 200 lines. Risk is minimal due to robust test coverage across diverse realms, strict type definitions, and continuous integration pipelines.",
     "evolution_phases": [
@@ -593,6 +593,92 @@
         "reason": "Check module export maps, engines constraints, and dependencies."
       }
     ],
-    "refactor_guides": []
+    "refactor_guides": [
+      {
+        "file_path": "index.js",
+        "severity": "medium",
+        "code_smells": [
+          "Dense compound conditional expression on a single return line (complexity 8 in 7 lines)",
+          "Implicit behavioral contract for Symbol.toStringTag and Symbol.iterator not mirrored in JSDoc",
+          "High change churn (9) coupled with test.js, package.json, and index.d.ts"
+        ],
+        "recommended_pattern": "Decompose Conditional with Guard Clauses",
+        "concrete_steps": [
+          "Keep the fast-path guard clause `if (typeof value !== 'object' || value === null) { return false; }` at the top of `isPlainObject`.",
+          "Extract prototype chain check into named intermediate boolean or early return: check `const prototype = Object.getPrototypeOf(value);` and return `false` early if `prototype !== null && prototype !== Object.prototype && Object.getPrototypeOf(prototype) !== null`.",
+          "Evaluate symbol exclusions (`!(Symbol.toStringTag in value) && !(Symbol.iterator in value)`) as a final clear return statement so each condition can be reasoned about and profiled independently."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Improves readability and maintainability of core logic while preserving V8 branch predictability verified by benchmark.js."
+      },
+      {
+        "file_path": "test.js",
+        "severity": "medium",
+        "code_smells": [
+          "Monolithic single test block ('main') containing all 25+ assertions",
+          "Highest repository churn (11) with strong temporal coupling to package.json, readme.md, and index.js",
+          "Missing explicit unit assertions for Symbol.toStringTag and Symbol.iterator plain-object edge cases"
+        ],
+        "recommended_pattern": "Categorized and Data-Driven Test Suite",
+        "concrete_steps": [
+          "Split the monolithic `test('main', ...)` block into focused AVA test blocks: plain objects, built-ins and primitives, custom constructors/prototypes, cross-realm objects, and Symbol edge cases.",
+          "Replace repetitive `t.true` / `t.false` assertion lines for primitives and built-ins with descriptive `for` loops over labeled fixture arrays.",
+          "Add explicit negative tests for objects carrying custom `Symbol.toStringTag` or `Symbol.iterator` properties so every branch in `index.js` has dedicated test coverage."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Reduces future churn friction when updating test cases alongside index.js and clarifies exact behavioral invariants."
+      },
+      {
+        "file_path": "index.d.ts",
+        "severity": "high",
+        "code_smells": [
+          "Unconstrained return-only generic parameter `<Value>` allowing callers to arbitrarily narrow `unknown` to `Record<PropertyKey, Value>`",
+          "High temporal coupling with readme.md (co-change 5, confidence 0.71) due to duplicated example blocks",
+          "JSDoc omits Symbol.toStringTag and Symbol.iterator exclusion rules enforced by index.js"
+        ],
+        "recommended_pattern": "Sound Type Predicate without Unused Type Parameters",
+        "concrete_steps": [
+          "Evaluate replacing `<Value>(value: unknown): value is Record<PropertyKey, Value>` with a non-generic or safely defaulted signature such as `(value: unknown): value is Record<PropertyKey, unknown>` (or document breaking-change impact if generic narrowing is intentionally kept).",
+          "Update the JSDoc description in `index.d.ts` to document cross-realm support and `Symbol.toStringTag`/`Symbol.iterator` behavior so `index.d.ts` and `index.js` contracts stay synchronized.",
+          "Add a CI check or shared snippet convention between `index.d.ts` and `readme.md` to prevent documentation drift."
+        ],
+        "estimated_effort": "medium",
+        "expected_impact": "Eliminates unsound type inference in TypeScript consumers and reduces co-change drift between index.d.ts, index.test-d.ts, and readme.md."
+      },
+      {
+        "file_path": "index.test-d.ts",
+        "severity": "low",
+        "code_smells": [
+          "Narrows a hardcoded string literal `'foo'` instead of realistic `unknown` and union input types",
+          "Missing negative type assertions (`expectNotAssignable` or `expectError`)",
+          "100% temporal coupling confidence with index.d.ts and package.json"
+        ],
+        "recommended_pattern": "Comprehensive Type Assertion Matrix",
+        "concrete_steps": [
+          "Replace `const foo = 'foo'` with variables typed as `unknown`, `string | Record<string, number>`, and interface/class instances to verify realistic type narrowing.",
+          "Add `expectAssignable` checks for union narrowing (confirming `isPlainObject` preserves known record value types rather than widening them to `unknown`).",
+          "Add negative `tsd` assertions ensuring non-object types or custom class instances do not erroneously narrow to `Record<PropertyKey, unknown>`."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Catches type-narrowing regressions in index.d.ts immediately during tsd runs."
+      },
+      {
+        "file_path": "benchmark.js",
+        "severity": "low",
+        "code_smells": [
+          "Discarded return value inside `runLoop` risks V8 dead-code elimination skewing timings",
+          "Buggy Error label formatting (`String(Error)` logs the global `Error` constructor instead of the instance)",
+          "Self-referential package import (`'is-plain-obj'`) instead of local `'./index.js'`"
+        ],
+        "recommended_pattern": "Observable Sink and Isolated Benchmark Harness",
+        "concrete_steps": [
+          "Accumulate or XOR the boolean result of `isPlainObject(value)` inside `runLoop` and return or read it outside the timed loop to prevent dead-code elimination.",
+          "Fix the label formatting expression `value instanceof Error ? String(Error)` to `value instanceof Error ? String(value)` (or `inspect(value)` uniformly).",
+          "Import `./index.js` directly (or verify package self-reference intentionally) and extract `values` into a reusable fixture module if shared with `test.js`."
+        ],
+        "estimated_effort": "low",
+        "expected_impact": "Produces reliable microbenchmark measurements and eliminates subtle formatting bugs when profiling new branches in index.js."
+      }
+    ]
   }
 }

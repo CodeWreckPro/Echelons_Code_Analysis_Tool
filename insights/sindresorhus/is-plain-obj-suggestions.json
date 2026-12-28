@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T08:43:37.911Z",
+  "generated_at": "2026-12-28T08:53:00.161Z",
   "project_scope": [
     {
       "id": "proj-test-ci",
@@ -32,7 +32,173 @@
     }
   ],
   "subsystem_scope": [],
-  "file_scope": [],
+  "file_scope": [
+    {
+      "id": "ai-refactor-1-index.js",
+      "title": "Decompose Conditional with Guard Clauses in index.js",
+      "description": "Dense compound conditional expression on a single return line (complexity 8 in 7 lines); Implicit behavioral contract for Symbol.toStringTag and Symbol.iterator not mirrored in JSDoc; High change churn (9) coupled with test.js, package.json, and index.d.ts",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Dense compound conditional expression on a single return line (complexity 8 in 7 lines)",
+        "Implicit behavioral contract for Symbol.toStringTag and Symbol.iterator not mirrored in JSDoc"
+      ],
+      "locations": [
+        {
+          "file_path": "index.js"
+        }
+      ],
+      "actions": [
+        "Keep the fast-path guard clause `if (typeof value !== 'object' || value === null) { return false; }` at the top of `isPlainObject`.",
+        "Extract prototype chain check into named intermediate boolean or early return: check `const prototype = Object.getPrototypeOf(value);` and return `false` early if `prototype !== null && prototype !== Object.prototype && Object.getPrototypeOf(prototype) !== null`.",
+        "Evaluate symbol exclusions (`!(Symbol.toStringTag in value) && !(Symbol.iterator in value)`) as a final clear return statement so each condition can be reasoned about and profiled independently."
+      ],
+      "rationale": [
+        "Improves readability and maintainability of core logic while preserving V8 branch predictability verified by benchmark.js."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-2-test.js",
+      "title": "Categorized and Data-Driven Test Suite in test.js",
+      "description": "Monolithic single test block ('main') containing all 25+ assertions; Highest repository churn (11) with strong temporal coupling to package.json, readme.md, and index.js; Missing explicit unit assertions for Symbol.toStringTag and Symbol.iterator plain-object edge cases",
+      "priority": "medium",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Monolithic single test block ('main') containing all 25+ assertions",
+        "Highest repository churn (11) with strong temporal coupling to package.json, readme.md, and index.js"
+      ],
+      "locations": [
+        {
+          "file_path": "test.js"
+        }
+      ],
+      "actions": [
+        "Split the monolithic `test('main', ...)` block into focused AVA test blocks: plain objects, built-ins and primitives, custom constructors/prototypes, cross-realm objects, and Symbol edge cases.",
+        "Replace repetitive `t.true` / `t.false` assertion lines for primitives and built-ins with descriptive `for` loops over labeled fixture arrays.",
+        "Add explicit negative tests for objects carrying custom `Symbol.toStringTag` or `Symbol.iterator` properties so every branch in `index.js` has dedicated test coverage."
+      ],
+      "rationale": [
+        "Reduces future churn friction when updating test cases alongside index.js and clarifies exact behavioral invariants."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-3-index.d.ts",
+      "title": "Sound Type Predicate without Unused Type Parameters in index.d.ts",
+      "description": "Unconstrained return-only generic parameter `<Value>` allowing callers to arbitrarily narrow `unknown` to `Record<PropertyKey, Value>`; High temporal coupling with readme.md (co-change 5, confidence 0.71) due to duplicated example blocks; JSDoc omits Symbol.toStringTag and Symbol.iterator exclusion rules enforced by index.js",
+      "priority": "high",
+      "confidence_score": 0.88,
+      "estimated_roi": 88,
+      "estimated_effort": "medium",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Unconstrained return-only generic parameter `<Value>` allowing callers to arbitrarily narrow `unknown` to `Record<PropertyKey, Value>`",
+        "High temporal coupling with readme.md (co-change 5, confidence 0.71) due to duplicated example blocks"
+      ],
+      "locations": [
+        {
+          "file_path": "index.d.ts"
+        }
+      ],
+      "actions": [
+        "Evaluate replacing `<Value>(value: unknown): value is Record<PropertyKey, Value>` with a non-generic or safely defaulted signature such as `(value: unknown): value is Record<PropertyKey, unknown>` (or document breaking-change impact if generic narrowing is intentionally kept).",
+        "Update the JSDoc description in `index.d.ts` to document cross-realm support and `Symbol.toStringTag`/`Symbol.iterator` behavior so `index.d.ts` and `index.js` contracts stay synchronized.",
+        "Add a CI check or shared snippet convention between `index.d.ts` and `readme.md` to prevent documentation drift."
+      ],
+      "rationale": [
+        "Eliminates unsound type inference in TypeScript consumers and reduces co-change drift between index.d.ts, index.test-d.ts, and readme.md."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-4-index.test-d.ts",
+      "title": "Comprehensive Type Assertion Matrix in index.test-d.ts",
+      "description": "Narrows a hardcoded string literal `'foo'` instead of realistic `unknown` and union input types; Missing negative type assertions (`expectNotAssignable` or `expectError`); 100% temporal coupling confidence with index.d.ts and package.json",
+      "priority": "low",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Narrows a hardcoded string literal `'foo'` instead of realistic `unknown` and union input types",
+        "Missing negative type assertions (`expectNotAssignable` or `expectError`)"
+      ],
+      "locations": [
+        {
+          "file_path": "index.test-d.ts"
+        }
+      ],
+      "actions": [
+        "Replace `const foo = 'foo'` with variables typed as `unknown`, `string | Record<string, number>`, and interface/class instances to verify realistic type narrowing.",
+        "Add `expectAssignable` checks for union narrowing (confirming `isPlainObject` preserves known record value types rather than widening them to `unknown`).",
+        "Add negative `tsd` assertions ensuring non-object types or custom class instances do not erroneously narrow to `Record<PropertyKey, unknown>`."
+      ],
+      "rationale": [
+        "Catches type-narrowing regressions in index.d.ts immediately during tsd runs."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    },
+    {
+      "id": "ai-refactor-5-benchmark.js",
+      "title": "Observable Sink and Isolated Benchmark Harness in benchmark.js",
+      "description": "Discarded return value inside `runLoop` risks V8 dead-code elimination skewing timings; Buggy Error label formatting (`String(Error)` logs the global `Error` constructor instead of the instance); Self-referential package import (`'is-plain-obj'`) instead of local `'./index.js'`",
+      "priority": "low",
+      "confidence_score": 0.88,
+      "estimated_roi": 74,
+      "estimated_effort": "low",
+      "scope": "file",
+      "categories": [
+        "ai-refactor",
+        "Discarded return value inside `runLoop` risks V8 dead-code elimination skewing timings",
+        "Buggy Error label formatting (`String(Error)` logs the global `Error` constructor instead of the instance)"
+      ],
+      "locations": [
+        {
+          "file_path": "benchmark.js"
+        }
+      ],
+      "actions": [
+        "Accumulate or XOR the boolean result of `isPlainObject(value)` inside `runLoop` and return or read it outside the timed loop to prevent dead-code elimination.",
+        "Fix the label formatting expression `value instanceof Error ? String(Error)` to `value instanceof Error ? String(value)` (or `inspect(value)` uniformly).",
+        "Import `./index.js` directly (or verify package self-reference intentionally) and extract `values` into a reusable fixture module if shared with `test.js`."
+      ],
+      "rationale": [
+        "Produces reliable microbenchmark measurements and eliminates subtle formatting bugs when profiling new branches in index.js."
+      ],
+      "horizon": "1w",
+      "metadata": {
+        "source": "gemini",
+        "model": "gemini-4-hydrogen"
+      }
+    }
+  ],
   "pattern_scope": [],
   "version": "v1"
 }
